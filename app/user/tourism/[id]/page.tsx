@@ -5,7 +5,7 @@ import { FALLBACK_TOURISM_SPOTS } from "@/lib/landing-fallbacks";
 
 export default async function PlaceDetail({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
-    
+
     const dbItem = await prisma.tourismSpot.findUnique({
         where: { id }
     }).catch(() => null);

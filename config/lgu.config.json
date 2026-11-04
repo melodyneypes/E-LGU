@@ -99,6 +99,9 @@
     "supabaseImageHostname": "{{SUPABASE_PROJECT_REF}}.supabase.co"
   },
   "barangays": ["Barangay 1", "Barangay 2"],
+  "geography": {
+    "sampleBarangays": ["Barangay 1", "Barangay 2", "Poblacion"]
+  },
   "map": {
     "latitude": null,
     "longitude": null,

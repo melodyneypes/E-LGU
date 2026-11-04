@@ -142,7 +142,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
                                 <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 italic">Reminders</h3>
                             </div>
                             <div className="grid grid-cols-1 gap-2">
-                                {item.reminders.map((reminder, idx) => (
+                                {item.reminders.map((reminder: string, idx: number) => (
                                     <div key={idx} className="flex items-center gap-3 p-3 md:p-4 bg-white dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-xl md:rounded-xl border border-slate-100 dark:border-white/5 shadow-sm">
                                         <div className="w-1.5 h-1.5 rounded-full bg-primary group-hover:scale-125 transition-transform" />
                                         <span className="text-[9px] md:text-[11px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-widest italic">

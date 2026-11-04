@@ -5,7 +5,7 @@ import { FALLBACK_PROJECTS } from "@/lib/landing-fallbacks";
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
-    
+
     const dbProject = await prisma.project.findUnique({
         where: { id },
     }).catch(() => null);

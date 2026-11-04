@@ -1,302 +1,280 @@
-import * as React from "react";
-import { Metadata } from "next";
-import Link from "next/link";
+"use client";
+
+import React from "react";
 import {
-  AlertTriangle,
-  Clock,
-  Building2,
-  ArrowRight,
-  ShieldAlert,
-  Scale,
-  FileCheck,
-  AlertCircle
+  Ruler,
+  FileText,
+  Home,
+  Wallet,
+  Scroll,
+  Zap,
+  Users,
+  Shield,
+  FileSignature,
 } from "lucide-react";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-export const metadata: Metadata = {
-  title: "Demolition Permit | E-LGU",
-  description: "Official Municipal Demolition Permit Guidelines, Safety Protocols, and Application Requirements for Municipality of E-LGU.",
-};
+import EngineeringPermitPortal, {
+  type PermitGuideItem,
+  type PermitCustomField,
+  type PermitDocumentSlot,
+} from "@/components/shared/EngineeringPermitPortal";
+
+const DEMOLITION_GUIDE_REQUIREMENTS: PermitGuideItem[] = [
+  {
+    id: 1,
+    title: "Demolition Plan, Method Statement & Structural Shoring Plans signed by Civil Engineer",
+    office: "Licensed Professionals",
+    icon: <Ruler className="w-5 h-5 text-slate-500" />,
+    steps: [
+      "Hire a licensed Civil Engineer or Architect to inspect the structure to be demolished and prepare the Demolition Method Statement.",
+      "Detail the step-by-step sequence of dismantling (top-down floor-by-floor removal), temporary shoring, and debris chutes.",
+      "Ensure all plans are duly signed and sealed with valid PRC ID and current PTR details.",
+      "Prepare 5 sets of plans and method statements for Engineering evaluation.",
+    ],
+    infoLabel: "Structural Safety",
+    infoText: "Mechanical or heavy-equipment demolition requires engineered vibration and lateral stability safeguards for adjacent buildings.",
+  },
+  {
+    id: 2,
+    title: "Duly Accomplished & Notarized Demolition Permit Application Form",
+    office: "Engineering Office / Notary",
+    icon: <FileText className="w-5 h-5 text-slate-400" />,
+    steps: [
+      "Secure the official Demolition Permit Application Form from the Municipal Engineering Office.",
+      "Have the form signed by the registered Property Owner and the Supervising Civil Engineer / Architect.",
+      "Have the accomplished application form notarized before a Notary Public.",
+    ],
+    infoLabel: "Required Copies",
+    infoText: "Submit 5 notarized copies to the Office of the Building Official.",
+  },
+  {
+    id: 3,
+    title: "Proof of Property Ownership (TCT) & Owner's Notarized Consent",
+    office: "Register of Deeds",
+    icon: <Home className="w-5 h-5 text-orange-400" />,
+    steps: [
+      "Secure a Certified True Copy of the Transfer Certificate of Title (TCT) covering the property.",
+      "Verify that the building or structure to be demolished is within the titled parcel.",
+      "If the applicant is a developer, buyer, or lessee, attach a Notarized Affidavit of Consent to Demolish signed by the registered owner.",
+    ],
+    infoLabel: "Important",
+    infoText: "Also attach an Affidavit of Non-Tenancy certifying that no lawful tenants or occupants are arbitrarily displaced.",
+  },
+  {
+    id: 4,
+    title: "Real Property Tax (Amilyar) Clearance & Latest Official Receipt",
+    office: "Assessor & Treasury Office",
+    icon: <Wallet className="w-5 h-5 text-amber-500" />,
+    steps: [
+      "Obtain a Certified True Copy of the Building and Land Tax Declaration from the Municipal Assessor's Office.",
+      "Settle all real property taxes up to the current quarter/year at the Municipal Treasury Office.",
+      "Secure a Tax Clearance Certificate prior to permit issuance so the Assessor can update tax rolls after demolition.",
+    ],
+    infoLabel: "Tax Roll Update",
+    infoText: "Once demolition is completed, present the certificate to the Assessor's Office to cancel the building's tax assessment.",
+  },
+  {
+    id: 5,
+    title: "Utility Disconnection Clearances (Electric, Water & Telecom)",
+    office: "Utility Providers",
+    icon: <Zap className="w-5 h-5 text-yellow-500" />,
+    steps: [
+      "Request official service disconnection and meter pull-out from the local Electric Cooperative / Utility Provider.",
+      "Request main water line shut-off and meter disconnection from the Local Waterworks District.",
+      "Obtain official Certificates of Disconnection to ensure zero live wires or pressurized pipes during demolition.",
+    ],
+    infoLabel: "Critical Safety Policy",
+    infoText: "No demolition work may commence while electric power or water supply lines remain active inside the structure.",
+  },
+  {
+    id: 6,
+    title: "DOLE Construction Safety & Health Program (CSHP) & Perimeter Hoarding Plan",
+    office: "DOLE / Safety Officer",
+    icon: <Shield className="w-5 h-5 text-red-500" />,
+    steps: [
+      "Prepare a comprehensive Safety & Hazard Mitigation Program covering dust suppression, noise control, and PPE compliance.",
+      "Include design details for a 2.40m perimeter board-up / protective hoarding and overhead pedestrian canopy.",
+      "Secure DOLE CSHP concurrence for the demolition crew.",
+    ],
+    infoLabel: "Public Protection",
+    infoText: "Mandatory under PD 1096 Rule III and Rule IX to protect passersby and neighboring properties from falling debris.",
+  },
+  {
+    id: 7,
+    title: "Written Notice to Adjoining Property Owners & Barangay Clearance",
+    office: "Barangay Hall / Adjoining Owners",
+    icon: <Users className="w-5 h-5 text-blue-500" />,
+    steps: [
+      "Serve written notice to all owners of immediately adjacent lots/structures at least 5–10 days before starting demolition.",
+      "Secure signed acknowledgments from neighbors and present them to the Barangay Hall.",
+      "Obtain a Barangay Demolition & Hauling Clearance covering debris truck schedules.",
+    ],
+    infoLabel: "Validity",
+    infoText: "Barangay clearance is valid for 60 days. Ensure hauling hours comply with municipal traffic ordinances.",
+  },
+  {
+    id: 8,
+    title: "Valid PRC ID, PTR & Community Tax Certificate (Cedula)",
+    office: "PRC / Treasury Office",
+    icon: <FileSignature className="w-5 h-5 text-emerald-500" />,
+    steps: [
+      "Attach photocopies of the valid PRC ID and current year PTR of the supervising Civil Engineer or Architect.",
+      "Include the applicant's current year Community Tax Certificate (Cedula) and valid Government ID.",
+    ],
+    infoLabel: "Processing Time",
+    infoText: "Cedula is issued within 5–10 minutes at the Municipal Treasury Office.",
+  },
+];
+
+const DEMOLITION_CUSTOM_FIELDS: PermitCustomField[] = [
+  {
+    key: "demolitionType",
+    label: "a. Scope & Nature of Demolition",
+    type: "select",
+    required: true,
+    options: [
+      { value: "Total / Complete Demolition of Building", label: "Total / Complete Demolition of Building" },
+      { value: "Partial / Selective Interior & Structural Demolition", label: "Partial / Selective Interior & Structural Demolition" },
+      { value: "Removal of Dilapidated / Condemned Structure", label: "Removal of Dilapidated / Condemned Structure" },
+      { value: "Site Clearing for New Construction", label: "Site Clearing for New Construction" },
+      { value: "Dismantling of Warehouse / Industrial Shed / Ancillary Structure", label: "Dismantling of Warehouse / Industrial Shed / Ancillary Structure" },
+    ],
+  },
+  {
+    key: "demolitionMethod",
+    label: "b. Primary Demolition Methodology",
+    type: "select",
+    required: true,
+    options: [
+      { value: "Manual Top-Down Dismantling (Hand Tools & Oxy-Acetylene)", label: "Manual Top-Down Dismantling (Hand Tools & Oxy-Acetylene)" },
+      { value: "Combined Manual & Mechanical (Backhoe / Hydraulic Breaker)", label: "Combined Manual & Mechanical (Backhoe / Hydraulic Breaker)" },
+      { value: "Full Mechanical / Heavy Equipment Demolition", label: "Full Mechanical / Heavy Equipment Demolition" },
+    ],
+  },
+  {
+    key: "totalFloorArea",
+    label: "c. Total Floor Area to be Demolished (Square Meters - m²)",
+    type: "number",
+    placeholder: "e.g. 180",
+    required: true,
+    helperText: "Used to compute regulatory demolition fees per square meter.",
+  },
+  {
+    key: "numberOfStoreys",
+    label: "d. Number of Storeys of Structure to be Demolished",
+    type: "number",
+    placeholder: "e.g. 2",
+    required: true,
+  },
+  {
+    key: "supervisingEngineer",
+    label: "e. Supervising Civil Engineer / Architect & PRC License No.",
+    type: "text",
+    placeholder: "e.g. Engr. Marco Villanueva - PRC #0098765",
+    required: true,
+  },
+  {
+    key: "debrisDisposalSite",
+    label: "f. Designated Debris & Salvage Hauling / Disposal Site",
+    type: "text",
+    placeholder: "e.g. Accredited private material recovery & fill facility",
+    required: true,
+  },
+];
+
+const DEMOLITION_DOCUMENT_SLOTS: PermitDocumentSlot[] = [
+  {
+    key: "demolitionMethodPlan",
+    label: "Signed & Sealed Demolition Plan & Method Statement",
+    required: true,
+    agencyBadge: "Civil Engineer",
+    description: "Sequence of demolition, structural shoring plans, debris management, and dust/noise suppression signed and sealed by a Civil Engineer.",
+  },
+  {
+    key: "demolitionApplicationForm",
+    label: "Notarized Demolition Permit Application Form",
+    required: true,
+    agencyBadge: "Engineering / Notary",
+    description: "Duly accomplished official demolition form signed by the Owner and Supervising Engineer.",
+  },
+  {
+    key: "proofOfOwnership",
+    label: "Certified True Copy of TCT & Affidavit of Non-Tenancy",
+    required: true,
+    agencyBadge: "Registry / Notary",
+    description: "Proof of property ownership plus notarized Owner's Consent (if lessee) and Affidavit of Non-Tenancy.",
+  },
+  {
+    key: "taxClearance",
+    label: "Real Property Tax (Amilyar) Clearance & Tax Declaration",
+    required: true,
+    agencyBadge: "Assessor / Treasury",
+    description: "Current fiscal year tax clearance and official receipt covering the building to be demolished.",
+  },
+  {
+    key: "utilityDisconnection",
+    label: "Electric & Water Utility Disconnection Certificates",
+    required: true,
+    agencyBadge: "Electric & Water Utilities",
+    description: "Official clearance confirming that electric power and water lines have been safely disconnected.",
+  },
+  {
+    key: "safetyProgram",
+    label: "Safety & Hazard Mitigation Program (DOLE CSHP & Hoarding Plan)",
+    required: true,
+    agencyBadge: "DOLE / Safety",
+    description: "Public safety plan, perimeter board-up details, pedestrian canopy, and DOLE CSHP.",
+  },
+  {
+    key: "barangayAndNeighborNotice",
+    label: "Barangay Demolition Clearance & Notice to Adjacent Owners",
+    required: true,
+    agencyBadge: "Barangay Hall",
+    description: "Barangay clearance and signed proof of written notice served to immediately adjacent property owners.",
+  },
+  {
+    key: "prcAndPtr",
+    label: "Valid PRC ID & Current PTR of Supervising Civil Engineer",
+    required: true,
+    agencyBadge: "PRC / Professional",
+    description: "Photocopy of valid PRC ID and current PTR with 3 specimen signatures.",
+  },
+  {
+    key: "denrClearance",
+    label: "DENR / Asbestos & Hazardous Material Handling Plan (Optional)",
+    required: false,
+    agencyBadge: "DENR / MENRO",
+    description: "Required only if the old structure contains asbestos roofing/insulation or industrial chemical tanks.",
+  },
+  {
+    key: "heritageClearance",
+    label: "Cultural / Heritage Clearance for Structures Over 50 Years Old (Optional)",
+    required: false,
+    agencyBadge: "NCCA / Tourism",
+    description: "Applicable only to vintage structures built more than 50 years ago under RA 10066.",
+  },
+];
 
 export default function DemolitionPermitPage() {
-
-  const requirements = [
-    {
-      title: "Duly Accomplished Demolition Application Form",
-      desc: "Standard official application form signed by the applicant and supervising Civil Engineer/Architect.",
-      copies: "5 Copies (Notarized)"
-    },
-    {
-      title: "Proof of Property Ownership",
-      desc: "Certified True Copy of Transfer Certificate of Title (TCT) or Deed of Sale, plus owner's written notarized consent if applicant is a lessee.",
-      copies: "1 Certified Copy, 2 Photocopies"
-    },
-    {
-      title: "Real Property Tax (Amilyar) Clearance",
-      desc: "Current fiscal year tax clearance and official payment receipt covering the building or structure to be demolished.",
-      copies: "1 Original, 2 Photocopies"
-    },
-    {
-      title: "Demolition Plan & Method Statement",
-      desc: "Sequence of demolition, structural shoring plans, debris management, and dust/noise suppression signed and sealed by a Registered Civil Engineer.",
-      copies: "5 Complete Sets"
-    },
-    {
-      title: "Safety & Hazard Mitigation Program",
-      desc: "Comprehensive public safety plan, pedestrian protection canopy details, and DOLE approved Construction Safety and Health Program (CSHP).",
-      copies: "3 Copies"
-    },
-    {
-      title: "Utility Disconnection Certificates",
-      desc: "Official clearance and disconnection certificate from electric provider and Local Waterworks District.",
-      copies: "1 Original each"
-    },
-    {
-      title: "Written Notice to Adjacent Property Owners",
-      desc: "Signed acknowledgement letters or proof of notice served to owners of immediately adjacent structures.",
-      copies: "2 Photocopies"
-    },
-    {
-      title: "Valid Professional Licenses & IDs",
-      desc: "Photocopies of valid PRC IDs and current PTR of the supervising Civil Engineer/Architect and property owner.",
-      copies: "2 Photocopies each"
-    }
-  ];
-
-  const steps = [
-    {
-      number: "01",
-      title: "Utility Shutoff & Clearances",
-      desc: "Secure electric and water line disconnections and gather DOLE CSHP and adjacent neighbor notification receipts."
-    },
-    {
-      number: "02",
-      title: "Engineering Plan Review",
-      desc: "Submit demolition method statement, debris hauling route, and safety measures to the Municipal Engineering Office."
-    },
-    {
-      number: "03",
-      title: "On-Site Inspection & BFP Assessment",
-      desc: "The Building Official conducts an ocular inspection to confirm structural safety and hazard containment."
-    },
-    {
-      number: "04",
-      title: "Treasury Payment & Permit Release",
-      desc: "Settle demolition regulatory fees at the Treasury and receive the signed Demolition Permit prior to starting work."
-    }
-  ];
-
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 pb-20 pt-28 sm:pt-32">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-
-        {/* ── Breadcrumbs ── */}
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink href="/" className="hover:text-rose-500 transition-colors">Home</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbLink href="/user/services" className="hover:text-rose-500 transition-colors">Services</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage className="font-semibold text-rose-500">Demolition Permit</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-
-        {/* ── Header Banner ── */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-rose-950 p-8 sm:p-12 text-white shadow-2xl border border-rose-500/20">
-          <div className="relative z-10 max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold uppercase tracking-wider backdrop-blur-sm">
-              <AlertTriangle className="w-3.5 h-3.5" />
-              Municipal Engineering Office (MEO)
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-tight">
-              Demolition Permit
-            </h1>
-            <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              Official municipal clearance authorizing the complete or partial dismantling, demolition, and removal of hazardous or condemned buildings and structures in the Municipality of E-LGU.
-            </p>
-
-            <div className="pt-2 flex flex-wrap gap-3">
-              <Link
-                href="/user/services/building-permit"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-900 bg-rose-400 hover:bg-rose-300 transition-colors shadow-lg shadow-rose-500/20"
-              >
-                Building Permit Portal
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/user/services/occupancy"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-white/10 hover:bg-white/20 transition-colors border border-white/10"
-              >
-                Occupancy Permit
-              </Link>
-            </div>
-          </div>
-
-          <div className="absolute right-0 bottom-0 opacity-10 pointer-events-none translate-x-12 translate-y-12">
-            <ShieldAlert className="w-96 h-96" />
-          </div>
-        </div>
-
-        {/* ── Key Highlights ── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm flex items-start gap-4">
-            <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center shrink-0">
-              <Clock className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Processing Time</div>
-              <div className="text-base font-bold text-slate-900 dark:text-white">3 – 5 Working Days</div>
-              <div className="text-xs text-slate-500 mt-0.5">Subject to site ocular</div>
-            </div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm flex items-start gap-4">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
-              <Building2 className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Jurisdiction</div>
-              <div className="text-base font-bold text-slate-900 dark:text-white">Building Official</div>
-              <div className="text-xs text-slate-500 mt-0.5">Municipal Engineering Office</div>
-            </div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm flex items-start gap-4">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
-              <Scale className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Standard</div>
-              <div className="text-base font-bold text-slate-900 dark:text-white">PD 1096 Rule III</div>
-              <div className="text-xs text-slate-500 mt-0.5">Safety & Protection of Life</div>
-            </div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm flex items-start gap-4">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
-              <FileCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Validity</div>
-              <div className="text-base font-bold text-slate-900 dark:text-white">Per Approved Schedule</div>
-              <div className="text-xs text-slate-500 mt-0.5">Specified in clearance</div>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Document Requirements ── */}
-        <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-md p-6 sm:p-10 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-white/10 pb-5">
-            <div>
-              <span className="text-xs font-black uppercase tracking-widest text-rose-500">Checklist</span>
-              <h2 className="text-2xl font-black uppercase tracking-tight text-slate-900 dark:text-white mt-1">
-                Required Documents
-              </h2>
-            </div>
-            <div className="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full self-start">
-              8 Standard Requirements
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {requirements.map((req, idx) => (
-              <div
-                key={idx}
-                className="p-4 rounded-2xl border border-slate-100 dark:border-white/5 bg-slate-50/50 dark:bg-slate-800/30 hover:border-rose-500/30 transition-all space-y-1.5"
-              >
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 font-black text-xs flex items-center justify-center shrink-0">
-                    {idx + 1}
-                  </span>
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                    {req.title}
-                  </h3>
-                </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 pl-8 leading-relaxed">
-                  {req.desc}
-                </p>
-                <div className="pl-8 pt-1">
-                  <span className="inline-block text-[10px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2.5 py-0.5 rounded-md">
-                    {req.copies}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-800 dark:text-rose-300 flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 shrink-0 text-rose-500 mt-0.5" />
-            <p>
-              <strong>Critical Safety Policy:</strong> No demolition work may commence without certified utility disconnections (electric power and water supply) and proper protective hoardings / barricades surrounding the property. Failure to secure a demolition permit carries penal liabilities under the National Building Code.
-            </p>
-          </div>
-        </div>
-
-        {/* ── Step-by-Step Workflow ── */}
-        <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-md p-6 sm:p-10 space-y-8">
-          <div>
-            <span className="text-xs font-black uppercase tracking-widest text-rose-500">Procedure</span>
-            <h2 className="text-2xl font-black uppercase tracking-tight text-slate-900 dark:text-white mt-1">
-              Application Process
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {steps.map((step, idx) => (
-              <div key={idx} className="relative space-y-3">
-                <div className="text-3xl font-black text-rose-500/30">
-                  {step.number}
-                </div>
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-                  {step.title}
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  {step.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* ── Call to Action / Navigation ── */}
-        <div className="p-8 rounded-3xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="space-y-1 text-center sm:text-left">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Questions Regarding Demolition Clearances?
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              The Municipal Building Official and Engineering Office are located on the 2nd Floor of the Municipal Hall.
-            </p>
-          </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <Link
-              href="/user/services"
-              className="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-white/10 text-xs font-bold uppercase tracking-wider hover:bg-slate-200 dark:hover:bg-white/5 transition-colors"
-            >
-              All Services
-            </Link>
-            <Link
-              href="/user/services/building-permit"
-              className="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-md"
-            >
-              Building Permit
-            </Link>
-          </div>
-        </div>
-
-      </div>
-    </div>
+    <EngineeringPermitPortal
+      breadcrumbLabel="Demolition Permit"
+      titleWord1="DEMOLITION"
+      titleWord2="PERMIT"
+      portalSubtitle="Structure Removal & Safety Compliance Portal"
+      charterProcessTitle="Based on Municipal Demolition & Structure Removal Permit Process"
+      charterComplianceQuote="Compliant with PD 1096 (National Building Code Rule III & Rule IX), DOLE Department Order No. 13 (CSHP), RA 11032 (EODB Act), and RA 10173 (Data Privacy Act). Ensure all utility disconnections and safety hoardings are verified prior to work."
+      guideRequirements={DEMOLITION_GUIDE_REQUIREMENTS}
+      catalogAuthorities={[
+        { label: "Licensed Civil Engineer / Architect", count: 2 },
+        { label: "Register of Deeds / Notary Public", count: 2 },
+        { label: "Assessor & Treasury Office", count: 1 },
+        { label: "Electric & Water Utility Providers", count: 1 },
+        { label: "DOLE / Safety & Hoarding", count: 1 },
+        { label: "Barangay Hall & Adjoining Owners", count: 1 },
+      ]}
+      customFields={DEMOLITION_CUSTOM_FIELDS}
+      documentSlots={DEMOLITION_DOCUMENT_SLOTS}
+      storagePrefix="demolition_permit"
+    />
   );
 }

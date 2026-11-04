@@ -67,3 +67,26 @@ const INITIAL_AUDIT: AuditLog[] = [
     { id:"a4", timestamp:new Date(Date.now()-210000).toISOString(), kioskId:"KSK-MUN-03", kioskName:"Municipal Hall Express #3", eventType:"ADMIN_ACTION", sessionToken:"sess_adm_991", details:"Super Admin RFID Tap. Hardware diagnostics test executed.", performedBy:"Super Administrator" },
     { id:"a5", timestamp:new Date(Date.now()-340000).toISOString(), kioskId:"KSK-BRG-07", kioskName:"Brgy. Macabito Kiosk", eventType:"HARDWARE_WARN", sessionToken:"sys_mon_007", details:"Paper low alert: 12% paper remaining in roll.", performedBy:"System Monitoring" },
 ];
+
+export function KioskTelemetryClient() {
+    return (
+        <div className="p-6 space-y-6">
+            <div>
+                <h1 className="text-2xl font-black uppercase italic tracking-tight text-slate-900 dark:text-white">
+                    Kiosk Fleet Telemetry
+                </h1>
+                <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                    Real-Time Hardware & Queue Monitoring Dashboard
+                </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {QUEUE_WINDOWS.map((win) => (
+                    <div key={win.windowId} className="p-4 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5">
+                        <p className="text-xs font-black uppercase text-primary">{win.windowName}</p>
+                        <p className="text-2xl font-black mt-2">{win.completedTodayCount} <span className="text-xs font-bold text-slate-400">completed</span></p>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}

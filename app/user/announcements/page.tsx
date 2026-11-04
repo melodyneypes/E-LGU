@@ -2,7 +2,7 @@ import prisma from "@/lib/db/prisma";
 import { UserAnnouncementsView, type Announcement } from "./UserAnnouncementsView";
 import lguConfig from "@/config/lgu.config.json";
 import { FALLBACK_ANNOUNCEMENTS, mergeByKey } from "@/lib/landing-fallbacks";
- 
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
@@ -33,7 +33,7 @@ export default async function UserAnnouncementsPage({
 
     const [rawAnnouncements, activeBarangays] = await Promise.all([
         (prisma as any).announcement.findMany({
-            where: { 
+            where: {
                 isActive: true,
                 category: { not: "Health" },
                 ...(isFiltered ? { barangay } : {})
@@ -56,7 +56,7 @@ export default async function UserAnnouncementsPage({
                 ids
             );
             detailMap = new Map(rawDetails.map((r: any) => [r.id, r]));
-        } catch {}
+        } catch { }
     }
 
     const approvedAnnouncements = rawAnnouncements.filter((a: any) => {
@@ -70,8 +70,8 @@ export default async function UserAnnouncementsPage({
         : mergeByKey(approvedAnnouncements, FALLBACK_ANNOUNCEMENTS as any[], "title");
 
     return (
-        <UserAnnouncementsView 
-            initialAnnouncements={announcements as Announcement[]} 
+        <UserAnnouncementsView
+            initialAnnouncements={announcements as Announcement[]}
             activeBarangays={activeBarangays.length > 0 ? activeBarangays.map(b => b.name) : lguConfig.geography.sampleBarangays}
         />
     );

@@ -853,8 +853,7 @@ export function UserCitizensCharterView({
                                 <motion.div
                                     key={charter.id}
                                     initial={{ opacity: 0, y: 20 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: true }}
+                                    animate={{ opacity: 1, y: 0 }}
                                     transition={{ delay: idx * 0.05, duration: 0.4 }}
                                 >
                                     <StandingBookCard 

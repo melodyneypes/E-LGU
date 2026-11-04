@@ -11,7 +11,7 @@ import {
     Compass, MapPin, Globe, Activity, Archive,
     Building2, Hammer, CreditCard, FileText, User,
     AlertTriangle, Siren, Truck, Scale, FileCheck, HardHat, ShieldAlert,
-    Home, Share2, BarChart3, BookOpen, HelpCircle, CalendarDays, Church
+    Home, Share2, BarChart3, BookOpen, HelpCircle, CalendarDays, Church, Shovel, Zap
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -93,7 +93,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
         {
             name: "Building Permit",
             href: "/user/services/building-permit",
-            desc: "Construction & Electrical Permits",
+            desc: "Construction & Structural Permits",
             icon: Hammer,
             color: "text-amber-500 bg-amber-500/10"
         },
@@ -117,6 +117,20 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
             desc: "Structure Removal & Site Clearing",
             icon: AlertTriangle,
             color: "text-rose-500 bg-rose-500/10"
+        },
+        {
+            name: "Excavation and Ground Permit",
+            href: "/user/services/excavation-permit",
+            desc: "Earthworks, Trenching & Ground Prep",
+            icon: Shovel,
+            color: "text-orange-500 bg-orange-500/10"
+        },
+        {
+            name: "Electrical Permit",
+            href: "/user/services/electrical-permit",
+            desc: "Electrical Wiring, Loads & PEE Clearance",
+            icon: Zap,
+            color: "text-yellow-500 bg-yellow-500/10"
         }
     ], []);
 
@@ -126,7 +140,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
         {
             name: "Engineering Permits",
             href: "/user/services/building-permit",
-            desc: "Building, Occupancy, Fencing & Demolition",
+            desc: "Building, Occupancy, Fencing, Demolition, Excavation & Electrical",
             icon: HardHat,
             color: "text-amber-500 bg-amber-500/10",
             hasSubmenu: true,

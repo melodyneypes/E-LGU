@@ -46,7 +46,7 @@ export default async function AccommodationDetailPage({ params }: { params: Prom
         ? parseFloat((reviews.reduce((sum, r) => sum + r.rating, 0) / reviewsCount).toFixed(1))
         : 0;
 
-    const amenities = item.amenities ? item.amenities.split(',').map(a => a.trim()) : [];
+    const amenities = item.amenities ? item.amenities.split(',').map((a: string) => a.trim()) : [];
 
     // Map implementation without API key
     const mapQuery = item.latitude && item.longitude
@@ -170,7 +170,7 @@ export default async function AccommodationDetailPage({ params }: { params: Prom
                         <div className="space-y-4 md:space-y-6">
                             <h3 className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400 italic">Key Amenities</h3>
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4">
-                                {amenities.map((amenity, idx) => (
+                                {amenities.map((amenity: string, idx: number) => (
                                     <div key={idx} className="flex items-center gap-3 p-3 md:p-4 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl md:rounded-3xl hover:border-primary/30 transition-all group/item shadow-md">
                                         <div className="w-2 h-2 rounded-full bg-primary group-hover:scale-125 transition-transform" />
                                         <span className="text-[9px] md:text-[11px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-widest italic">

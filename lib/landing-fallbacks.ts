@@ -14,6 +14,8 @@ export const FALLBACK_HERO_SLIDES = [
         order: 0,
         isActive: true,
         barangay: null,
+        createdAt: new Date("2025-01-15T08:00:00Z"),
+        updatedAt: new Date("2025-01-15T08:00:00Z"),
     },
     {
         id: "fallback-slide-1",
@@ -28,6 +30,8 @@ export const FALLBACK_HERO_SLIDES = [
         order: 1,
         isActive: true,
         barangay: null,
+        createdAt: new Date("2025-01-15T08:00:00Z"),
+        updatedAt: new Date("2025-01-15T08:00:00Z"),
     },
     {
         id: "fallback-slide-2",
@@ -42,6 +46,8 @@ export const FALLBACK_HERO_SLIDES = [
         order: 2,
         isActive: true,
         barangay: null,
+        createdAt: new Date("2025-01-15T08:00:00Z"),
+        updatedAt: new Date("2025-01-15T08:00:00Z"),
     },
     {
         id: "fallback-slide-3",
@@ -57,6 +63,8 @@ export const FALLBACK_HERO_SLIDES = [
         order: 3,
         isActive: true,
         barangay: null,
+        createdAt: new Date("2025-01-15T08:00:00Z"),
+        updatedAt: new Date("2025-01-15T08:00:00Z"),
     },
 ];
 
@@ -901,6 +909,69 @@ export const FALLBACK_HOTLINES = [
         telephone: lguConfig.contact.phone,
         address: "Rural Health Unit Main Complex, Poblacion",
         order: 4,
+        isActive: true,
+    },
+];
+
+export const FALLBACK_CITIZEN_CHARTERS = [
+    {
+        id: "fallback-charter-1",
+        officeName: "OFFICE OF THE MUNICIPAL MAYOR",
+        fileUrl: "/charters/office-of-the-mayor.pdf",
+        isActive: true,
+    },
+    {
+        id: "fallback-charter-2",
+        officeName: "BUSINESS PERMITS AND LICENSING OFFICE (BPLO)",
+        fileUrl: "/charters/business-permits-and-licensing.pdf",
+        isActive: true,
+    },
+    {
+        id: "fallback-charter-3",
+        officeName: "OFFICE OF THE MUNICIPAL CIVIL REGISTRAR (LCR)",
+        fileUrl: "/charters/local-civil-registrar.pdf",
+        isActive: true,
+    },
+    {
+        id: "fallback-charter-4",
+        officeName: "OFFICE OF THE MUNICIPAL ENGINEER / OBO",
+        fileUrl: "/charters/municipal-engineering-office.pdf",
+        isActive: true,
+    },
+    {
+        id: "fallback-charter-5",
+        officeName: "MUNICIPAL TREASURY OFFICE (MTO)",
+        fileUrl: "/charters/municipal-treasury-office.pdf",
+        isActive: true,
+    },
+    {
+        id: "fallback-charter-6",
+        officeName: "RURAL HEALTH UNIT (RHU) / MUNICIPAL HEALTH OFFICE",
+        fileUrl: "/charters/rural-health-unit.pdf",
+        isActive: true,
+    },
+    {
+        id: "fallback-charter-7",
+        officeName: "MUNICIPAL SOCIAL WELFARE AND DEVELOPMENT OFFICE (MSWDO)",
+        fileUrl: "/charters/municipal-social-welfare-and-development.pdf",
+        isActive: true,
+    },
+    {
+        id: "fallback-charter-8",
+        officeName: "OFFICE OF THE MUNICIPAL ASSESSOR (MASSO)",
+        fileUrl: "/charters/municipal-assessor-office.pdf",
+        isActive: true,
+    },
+    {
+        id: "fallback-charter-9",
+        officeName: "MUNICIPAL AGRICULTURE OFFICE (MAO)",
+        fileUrl: "/charters/municipal-agriculture-office.pdf",
+        isActive: true,
+    },
+    {
+        id: "fallback-charter-10",
+        officeName: "PUBLIC ORDER AND SAFETY OFFICE (POSO / MDRRMO)",
+        fileUrl: "/charters/public-order-and-safety-office.pdf",
         isActive: true,
     },
 ];
