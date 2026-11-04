@@ -68,11 +68,13 @@ async function main() {
           role: acc.role,
           department: acc.department || existing.department,
           managedBarangay: acc.managedBarangay || existing.managedBarangay,
+          isPasswordChanged: true,
+          isEmailVerified: true,
         }
       });
       console.log(`Updated user account: ${acc.email} (${acc.role})`);
     } else {
-      await prisma.user.create({ data: acc });
+      await prisma.user.create({ data: { ...acc, isPasswordChanged: true } });
       console.log(`Created user account: ${acc.email} (${acc.role})`);
     }
   }

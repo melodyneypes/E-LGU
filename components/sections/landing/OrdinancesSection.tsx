@@ -276,7 +276,7 @@ function OrdinancesSectionContent({ documents, themeColor }: OrdinancesSectionPr
                             paginatedDocs.map((doc) => (
                                 <motion.div
                                     layout
-                                    initial={{ opacity: 0, scale: 0.98 }}
+                                    initial={false}
                                     animate={{ opacity: 1, scale: 1 }}
                                     key={doc.id}
                                     className="bg-white dark:bg-[#0b101f] md:bg-slate-50/80 md:dark:bg-slate-950/60 rounded-2xl border border-slate-200 dark:border-slate-800/80 p-4 sm:p-5 hover:border-slate-300 dark:hover:border-slate-700/80 transition-all flex flex-col justify-between group shadow-sm hover:shadow-md duration-300"

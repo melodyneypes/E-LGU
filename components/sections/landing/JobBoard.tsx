@@ -20,7 +20,7 @@ interface Job {
 
 export function JobBoard({ jobs = [], isMaintenanceActive = false }: { jobs: Job[]; isMaintenanceActive?: boolean }) {
     const hasJobs = jobs.length > 0;
-    const [isMobile, setIsMobile] = React.useState(() => typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+    const [isMobile, setIsMobile] = React.useState(false);
 
     React.useEffect(() => {
         const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -146,7 +146,7 @@ function JobCard({ job, idx, isMobile, isMaintenanceActive }: { job: Job; idx: n
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: idx * 0.1 }}
         >

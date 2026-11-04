@@ -9,12 +9,14 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 import { Button } from "@/components/ui/button";
 import { ContactButtons } from "./ContactButtons";
 import { ReviewSection } from "./ReviewSection";
+import { FALLBACK_DINING } from "@/lib/landing-fallbacks";
 
 export default async function DiningDetailPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
     const session = await getServerSession(authOptions);
 
-    const item = await prisma.dining.findUnique({
+    const item = (await prisma.dining.findUnique({ where: { id } }).catch(() => null)) || (FALLBACK_DINING.find(d => d.id === id) as any);
+    if (false) ({
         where: { id }
     });
 
@@ -22,7 +24,8 @@ export default async function DiningDetailPage({ params }: { params: Promise<{ i
         notFound();
     }
 
-    const reviews = await prisma.review.findMany({
+    const reviews = await prisma.review.findMany({ where: { diningId: id }, include: { user: { select: { name: true, email: true } } }, orderBy: { createdAt: "desc" } }).catch(() => []);
+    if (false) ({
         where: { diningId: id },
         include: {
             user: {

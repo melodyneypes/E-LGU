@@ -45,7 +45,7 @@ interface AnnouncementsNewsProps {
 
 export function AnnouncementsNews({ announcements, healthAnnouncements, news, themeColor }: AnnouncementsNewsProps) {
     const { selectedBarangay } = useBarangay();
-    const [isMobile, setIsMobile] = React.useState(() => typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+    const [isMobile, setIsMobile] = React.useState(false);
 
     React.useEffect(() => {
         const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -201,7 +201,7 @@ function AnnouncementCard({ item, idx, isMobile }: { item: Announcement; idx: nu
     return (
         <Link href={`/user/announcements/${item.id}`} className="block">
             <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ delay: idx * 0.1 }}
@@ -214,7 +214,6 @@ function AnnouncementCard({ item, idx, isMobile }: { item: Announcement; idx: nu
 }
 
 function NewsCard({ item, idx, isMobile }: { item: News; idx: number; isMobile: boolean }) {
-    const [isImageLoading, setIsImageLoading] = React.useState(true);
     const [hasError, setHasError] = React.useState(false);
 
     const activeImageUrl = hasError ? "/images/lgu-logo.png" : (item.imageUrl || "/images/lgu-logo.png");
@@ -228,23 +227,17 @@ function NewsCard({ item, idx, isMobile }: { item: News; idx: number; isMobile: 
                 "relative w-20 h-20 min-w-[5rem] md:min-w-[140px] md:w-auto md:h-32 rounded-xl md:rounded-2xl overflow-hidden shadow-md md:shadow-2xl shadow-primary/10 border border-slate-200 dark:border-white/10 shrink-0 ring-1 ring-slate-200 dark:ring-white/5 bg-slate-100 dark:bg-slate-900",
                 isWideBanner && "w-28 h-16 min-w-[7rem] md:w-[220px] md:min-w-[220px] md:h-[80px] bg-slate-950"
             )}>
-                <div className={`absolute inset-0 z-10 flex items-center justify-center bg-slate-100 dark:bg-slate-800 transition-opacity duration-700 ${isImageLoading ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                    <Loader2 className="w-6 h-6 text-slate-400 animate-spin" />
-                </div>
-                <Image
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
                     src={activeImageUrl}
                     alt={item.title}
-                    fill
                     loading="lazy"
-                    onLoad={() => setIsImageLoading(false)}
                     onError={() => {
-                        setIsImageLoading(false);
                         setHasError(true);
                     }}
                     className={cn(
-                        "transition-all duration-700",
+                        "absolute inset-0 w-full h-full transition-all duration-700",
                         isWideBanner ? "object-contain" : "object-cover",
-                        isImageLoading ? 'opacity-0 blur-sm scale-110' : 'opacity-100 blur-0 scale-100',
                         "group-hover:scale-110"
                     )}
                 />
@@ -290,7 +283,7 @@ function NewsCard({ item, idx, isMobile }: { item: News; idx: number; isMobile: 
     return (
         <Link href={`/user/news/${item.id}`} className="block">
             <motion.div
-                initial={{ opacity: 0, x: 20 }}
+                initial={false}
                 whileInView={{ opacity: 1, x: 0 }}
                 transition={{ delay: idx * 0.1 }}
                 className={cardClasses}

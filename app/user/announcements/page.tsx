@@ -1,5 +1,7 @@
 import prisma from "@/lib/db/prisma";
 import { UserAnnouncementsView, type Announcement } from "./UserAnnouncementsView";
+import lguConfig from "@/config/lgu.config.json";
+import { FALLBACK_ANNOUNCEMENTS, mergeByKey } from "@/lib/landing-fallbacks";
  
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -38,11 +40,11 @@ export default async function UserAnnouncementsPage({
             } as any,
             select: safeSelect,
             orderBy: { createdAt: "desc" }
-        }),
+        }).catch(() => []),
         prisma.barangayInfo.findMany({
             orderBy: { name: "asc" },
             select: { name: true }
-        })
+        }).catch(() => [])
     ]);
 
     const ids = rawAnnouncements.map((a: any) => a.id).filter(Boolean);
@@ -57,16 +59,20 @@ export default async function UserAnnouncementsPage({
         } catch {}
     }
 
-    const announcements = rawAnnouncements.filter((a: any) => {
+    const approvedAnnouncements = rawAnnouncements.filter((a: any) => {
         const det = detailMap.get(a.id);
         const status = det?.approvalStatus || a.approvalStatus || "APPROVED";
         return status !== "PENDING_APPROVAL" && status !== "REJECTED";
     });
 
+    const announcements = isFiltered
+        ? approvedAnnouncements
+        : mergeByKey(approvedAnnouncements, FALLBACK_ANNOUNCEMENTS as any[], "title");
+
     return (
         <UserAnnouncementsView 
             initialAnnouncements={announcements as Announcement[]} 
-            activeBarangays={activeBarangays.map(b => b.name)}
+            activeBarangays={activeBarangays.length > 0 ? activeBarangays.map(b => b.name) : lguConfig.geography.sampleBarangays}
         />
     );
 }

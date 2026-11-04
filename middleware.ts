@@ -35,15 +35,22 @@ export default withAuth(
       return response;
     }
 
-    const isPublicUserPath = 
+    const isPublicUserPath =
       url.pathname.startsWith("/user/dining") ||
       url.pathname.startsWith("/user/accommodation") ||
       url.pathname.startsWith("/user/tourism") ||
       url.pathname.startsWith("/user/news") ||
+      url.pathname.startsWith("/user/announcements") ||
       url.pathname.startsWith("/user/events") ||
       url.pathname.startsWith("/user/projects") ||
       url.pathname.startsWith("/user/officials") ||
-      url.pathname.startsWith("/user/hotlines");
+      url.pathname.startsWith("/user/hotlines") ||
+      url.pathname.startsWith("/user/church") ||
+      url.pathname.startsWith("/user/disasters") ||
+      url.pathname.startsWith("/user/ordinances") ||
+      url.pathname.startsWith("/user/updates") ||
+      url.pathname.startsWith("/user/citizens-charter") ||
+      url.pathname.startsWith("/user/jobs");
 
     const isUserPath = url.pathname.startsWith("/user");
     const isAdminPath = url.pathname.startsWith("/admin");

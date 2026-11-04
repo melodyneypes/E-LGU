@@ -4,11 +4,13 @@ import { format } from "date-fns";
 import { Megaphone, Tag, Pin, Clock, Home, AlertTriangle, ShieldCheck } from "lucide-react";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import Link from "next/link";
+import { FALLBACK_ANNOUNCEMENTS } from "@/lib/landing-fallbacks";
 
 export default async function AnnouncementDetailPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
 
-    const announcement = await prisma.announcement.findUnique({
+    const announcement = (await prisma.announcement.findUnique({ where: { id } }).catch(() => null)) || (FALLBACK_ANNOUNCEMENTS.find(a => a.id === id) as any);
+    if (false) ({
         where: { id }
     });
 

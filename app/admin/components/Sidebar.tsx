@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -506,7 +506,7 @@ export function Sidebar({
                         } catch {}
 
                         toast.info("Secretary Triage Complete: Patient vitals recorded. Ready for doctor consultation!", {
-                            icon: "🩺",
+                            icon: "ðŸ©º",
                             duration: 6000,
                         });
                     }
@@ -686,6 +686,7 @@ export function Sidebar({
             ]
         },
         { href: "/admin/road-closures", label: "Road Closures", icon: AlertTriangle, category: "Infrastructure" },
+        { href: "/admin/kiosk-telemetry", label: "Kiosk Telemetry", icon: Activity, category: "Infrastructure" },
         {
             label: "Announcements",
             icon: Megaphone,
@@ -1555,3 +1556,4 @@ export function Sidebar({
         </>
     );
 }
+

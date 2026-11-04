@@ -14,7 +14,7 @@ interface ParishCornerProps {
 }
 
 export function ParishCorner({ info, schedules, collections }: ParishCornerProps) {
-    const [isMobile, setIsMobile] = React.useState(() => typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+    const [isMobile, setIsMobile] = React.useState(false);
 
     React.useEffect(() => {
         const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -254,7 +254,7 @@ export function ParishCorner({ info, schedules, collections }: ParishCornerProps
                         <div>{leftContent}</div>
                     ) : (
                         <motion.div
-                            initial={{ opacity: 0, x: -20 }}
+                            initial={false}
                             whileInView={{ opacity: 1, x: 0 }}
                             viewport={{ once: true }}
                         >
@@ -267,7 +267,7 @@ export function ParishCorner({ info, schedules, collections }: ParishCornerProps
                         <div>{rightContent}</div>
                     ) : (
                         <motion.div
-                            initial={{ opacity: 0, x: 20 }}
+                            initial={false}
                             whileInView={{ opacity: 1, x: 0 }}
                             viewport={{ once: true }}
                         >

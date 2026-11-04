@@ -22,7 +22,7 @@ interface ServicesProps {
 
 export function Services({ services = [], themeColor, isMaintenanceActive = false }: ServicesProps) {
     const displayServices = services.length > 0 ? services : [];
-    const [isMobile, setIsMobile] = React.useState(() => typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+    const [isMobile, setIsMobile] = React.useState(false);
 
     React.useEffect(() => {
         const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -62,7 +62,7 @@ export function Services({ services = [], themeColor, isMaintenanceActive = fals
                     </div>
                 ) : (
                     <motion.div 
-                        initial="hidden"
+                        initial={false}
                         whileInView="visible"
                         viewport={{ once: true, margin: "100px" }}
                         variants={{
@@ -161,8 +161,9 @@ function ServiceCard({ service, themeColor, isMobile, isMaintenanceActive }: { s
 
     return (
         <motion.div
+            initial={false}
             variants={{
-                hidden: { opacity: 0, y: 20 },
+                hidden: { opacity: 1, y: 0 },
                 visible: { opacity: 1, y: 0 }
             }}
             className={cardClasses}

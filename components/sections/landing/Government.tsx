@@ -17,7 +17,7 @@ interface Official {
 
 export function Government({ officials = [], barangay = "All" }: { officials?: Official[], barangay?: string }) {
     const [activeTab, setActiveTab] = React.useState<"Barangay" | "SK">("Barangay");
-    const [isMobile, setIsMobile] = React.useState(() => typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+    const [isMobile, setIsMobile] = React.useState(false);
 
     React.useEffect(() => {
         const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -114,11 +114,11 @@ export function Government({ officials = [], barangay = "All" }: { officials?: O
                     </div>
                 ) : (
                     <motion.div 
-                        initial="hidden"
+                        initial={false}
                         whileInView="visible"
                         viewport={{ once: true, margin: "100px" }}
                         variants={{
-                            hidden: { opacity: 0, y: 20 },
+                            hidden: { opacity: 1, y: 0 },
                             visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
                         }}
                         className="flex flex-col gap-y-10 md:gap-y-12 items-center w-full pt-4 md:pt-6"
@@ -187,7 +187,7 @@ function LeaderCard({ leader, isMobile, activeTab }: { leader: Official, isMobil
     return (
         <Link href={`/user/leadership/${leader.id}`} className="block">
             <motion.div
-                initial={{ opacity: 0, y: 30 }}
+                initial={false}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 key={`${activeTab}-leader`}

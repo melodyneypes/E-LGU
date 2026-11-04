@@ -10,7 +10,8 @@ import {
     Newspaper, PhoneCall, Info,
     Compass, MapPin, Globe, Activity, Archive,
     Building2, Hammer, CreditCard, FileText, User,
-    AlertTriangle, Siren, Truck, Scale, FileCheck, HardHat, ShieldAlert
+    AlertTriangle, Siren, Truck, Scale, FileCheck, HardHat, ShieldAlert,
+    Home, Share2, BarChart3, BookOpen, HelpCircle, CalendarDays, Church
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -51,6 +52,8 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
     const [isMobileEmergencyOpen, setIsMobileEmergencyOpen] = React.useState(false);
     const [isUpdatesHovered, setIsUpdatesHovered] = React.useState(false);
     const [isMobileUpdatesOpen, setIsMobileUpdatesOpen] = React.useState(false);
+    const [isAboutHovered, setIsAboutHovered] = React.useState(false);
+    const [isMobileAboutOpen, setIsMobileAboutOpen] = React.useState(false);
     const { selectedBarangay } = useBarangay();
     const { scrollY } = useScroll();
     const isTransparentNavPage = pathname === "/";
@@ -137,17 +140,83 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
 
     const updatesItems = React.useMemo(() => [
         {
+            name: "Upcoming Events",
+            href: "/user/events",
+            desc: "Town fiesta, municipal schedules & activities",
+            icon: CalendarDays,
+            color: "text-amber-500 bg-amber-500/10"
+        },
+        {
+            name: "LGU Projects",
+            href: "/user/projects",
+            desc: "Infrastructure, ongoing works & civil projects",
+            icon: Building2,
+            color: "text-emerald-500 bg-emerald-500/10"
+        },
+        {
+            name: "Church Information",
+            href: "/user/church",
+            desc: "Parish schedules, notices & community corner",
+            icon: Church,
+            color: "text-indigo-500 bg-indigo-500/10"
+        },
+        {
+            name: "Map Monitoring",
+            href: "/map-monitoring",
+            desc: "Interactive spatial map, CCTV & safety monitor",
+            icon: Compass,
+            color: "text-rose-500 bg-rose-500/10"
+        },
+        {
             name: "News & Announcements",
-            href: "/#news",
+            href: "/user/updates",
             desc: "Latest bulletins, announcements & news",
             icon: Newspaper,
             color: "text-blue-500 bg-blue-500/10"
         },
         {
             name: "Ordinances & Resolutions",
-            href: "/#ordinances",
+            href: "/user/ordinances",
             desc: "Official local laws, policies & SB resolutions",
             icon: Scale,
+            color: "text-purple-500 bg-purple-500/10"
+        }
+    ], []);
+
+    const aboutItems = React.useMemo(() => [
+        {
+            name: "About Municipality",
+            href: "/about/municipality",
+            desc: "History, mission, vision & leadership overview",
+            icon: Building2,
+            color: "text-blue-500 bg-blue-500/10"
+        },
+        {
+            name: "Municipality Social Feed",
+            href: "/about/social-feed",
+            desc: "Real-time community updates & social highlights",
+            icon: Share2,
+            color: "text-cyan-500 bg-cyan-500/10"
+        },
+        {
+            name: "Facts and Figures",
+            href: "/about/facts-and-figures",
+            desc: "Key demographics, statistics & municipal profile",
+            icon: BarChart3,
+            color: "text-emerald-500 bg-emerald-500/10"
+        },
+        {
+            name: "Resident Guide",
+            href: "/about/resident-guide",
+            desc: "Essential step-by-step guides for local citizens",
+            icon: BookOpen,
+            color: "text-amber-500 bg-amber-500/10"
+        },
+        {
+            name: "Frequently Asked Questions",
+            href: "/about/faq",
+            desc: "Quick answers to common citizen inquiries",
+            icon: HelpCircle,
             color: "text-purple-500 bg-purple-500/10"
         }
     ], []);
@@ -198,6 +267,17 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
         return serviceCategories.filter(cat => activeCategories.includes(cat.name));
     }, [activeCategories, serviceCategories]);
     const dropdownRef = React.useRef<HTMLDivElement>(null);
+
+    const [isScrolled, setIsScrolled] = React.useState(false);
+
+    React.useEffect(() => {
+        const handleScroll = () => {
+            setIsScrolled(window.scrollY > 30);
+        };
+        handleScroll();
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
 
     const backgroundColor = useTransform(
         scrollY,
@@ -302,7 +382,17 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
             return pathname === "/" && (activeSection === "#hotlines" || activeSection === "#reports" || activeSection === "#ambulance");
         }
         if (href === "/#news") {
-            return pathname === "/" && (activeSection === "#news" || activeSection === "#ordinances");
+            return (
+                (pathname === "/" && (activeSection === "#news" || activeSection === "#ordinances")) ||
+                pathname.startsWith("/user/events") ||
+                pathname.startsWith("/user/projects") ||
+                pathname.startsWith("/user/church") ||
+                pathname.startsWith("/map-monitoring") ||
+                pathname.startsWith("/user/updates") ||
+                pathname.startsWith("/user/news") ||
+                pathname.startsWith("/user/announcements") ||
+                pathname.startsWith("/user/ordinances")
+            );
         }
         if (href.startsWith("/#")) {
             return pathname === "/" && activeSection === href.slice(1);
@@ -313,6 +403,13 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
 
     // Scroll to section or navigate to page
     const handleNavClick = (e: React.MouseEvent, href: string) => {
+        if (href === "/" && pathname === "/") {
+            e.preventDefault();
+            window.history.pushState(null, "", "/");
+            setActiveSection("");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
         if (!href.startsWith("/#")) return;
         if (pathname !== "/") return; // Allow default Link behavior if not on homepage
 
@@ -386,6 +483,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
 
     // Main nav links (no auth-specific links — those go in the dropdown)
     const mainLinks = [
+        { name: "Home", href: "/", icon: Home },
         { name: "About", href: "/about", icon: Info },
         { name: "Services", href: "/#services", icon: Briefcase },
         { name: "Updates", href: "/#news", icon: Newspaper },
@@ -404,21 +502,130 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
 
     const activeTheme = mounted ? resolvedTheme : "light";
     const isDark = activeTheme === "dark";
+    const showSolidNav = !isTransparentNavPage || isScrolled;
+
+    const handleThemeToggle = () => {
+        const root = document.documentElement;
+        const currentlyDark = root.classList.contains("dark") || isDark;
+        const nextTheme = currentlyDark ? "light" : "dark";
+        if (nextTheme === "dark") {
+            root.classList.add("dark");
+            root.classList.remove("light");
+            root.style.colorScheme = "dark";
+        } else {
+            root.classList.remove("dark");
+            root.classList.add("light");
+            root.style.colorScheme = "light";
+        }
+        try {
+            localStorage.setItem("theme", nextTheme);
+        } catch {}
+        setTheme(nextTheme);
+    };
+
+    const inlineNavbarScrollScript = `
+(function() {
+    function syncThemeIcons() {
+        var isDarkNow = document.documentElement.classList.contains("dark");
+        var sunIcons = document.querySelectorAll("[data-theme-icon='sun']");
+        var moonIcons = document.querySelectorAll("[data-theme-icon='moon']");
+        sunIcons.forEach(function(el) {
+            el.style.display = isDarkNow ? "block" : "none";
+        });
+        moonIcons.forEach(function(el) {
+            el.style.display = isDarkNow ? "none" : "block";
+        });
+        var labels = document.querySelectorAll("[data-theme-label]");
+        labels.forEach(function(el) {
+            el.textContent = isDarkNow ? "Dark Mode" : "Light Mode";
+        });
+    }
+
+    function applyStoredTheme() {
+        try {
+            var stored = localStorage.getItem("theme");
+            var root = document.documentElement;
+            if (stored === "dark") {
+                root.classList.add("dark");
+                root.classList.remove("light");
+                root.style.colorScheme = "dark";
+            } else if (stored === "light") {
+                root.classList.remove("dark");
+                root.classList.add("light");
+                root.style.colorScheme = "light";
+            }
+        } catch (e) {}
+        syncThemeIcons();
+    }
+
+    function initNavbarScroll() {
+        applyStoredTheme();
+        var header = document.getElementById("main-navbar-header");
+        if (!header || header.dataset.scrollInit === "1") return;
+        header.dataset.scrollInit = "1";
+
+        function syncNavbarBg() {
+            var isHome = window.location.pathname === "/";
+            var scrolled = window.scrollY > 30 || !isHome;
+            if (scrolled) {
+                header.classList.add("bg-white/95", "dark:bg-[#0a0c10]/95", "backdrop-blur-xl", "shadow-lg", "border-b", "border-slate-200/50", "dark:border-white/10", "is-scrolled");
+                header.classList.remove("bg-transparent", "backdrop-blur-none", "shadow-none", "border-transparent", "is-top-transparent");
+                header.style.backgroundColor = "";
+                header.style.backdropFilter = "";
+            } else {
+                header.classList.remove("bg-white/95", "dark:bg-[#0a0c10]/95", "backdrop-blur-xl", "shadow-lg", "border-b", "border-slate-200/50", "dark:border-white/10", "is-scrolled");
+                header.classList.add("bg-transparent", "backdrop-blur-none", "shadow-none", "border-transparent", "is-top-transparent");
+                header.style.backgroundColor = "transparent";
+                header.style.backdropFilter = "blur(0px)";
+            }
+        }
+
+        syncNavbarBg();
+        window.addEventListener("scroll", syncNavbarBg, { passive: true });
+
+        document.addEventListener("click", function(e) {
+            var btn = e.target && e.target.closest ? e.target.closest("[data-theme-toggle-btn]") : null;
+            if (!btn) return;
+            e.preventDefault();
+            var root = document.documentElement;
+            var nextDark = !root.classList.contains("dark");
+            if (nextDark) {
+                root.classList.add("dark");
+                root.classList.remove("light");
+                root.style.colorScheme = "dark";
+                try { localStorage.setItem("theme", "dark"); } catch (err) {}
+            } else {
+                root.classList.remove("dark");
+                root.classList.add("light");
+                root.style.colorScheme = "light";
+                try { localStorage.setItem("theme", "light"); } catch (err) {}
+            }
+            syncThemeIcons();
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initNavbarScroll);
+    } else {
+        initNavbarScroll();
+    }
+    setTimeout(initNavbarScroll, 100);
+})();
+`;
 
     return (
         <motion.header
-            style={{
-                backgroundColor: isDark ? darkBackgroundColor : backgroundColor,
-                backdropFilter: backdropBlur,
-                boxShadow: shadow,
-            }}
+            id="main-navbar-header"
             className={cn(
-                "fixed left-0 right-0 z-[100] transition-colors duration-300",
-                isMaintenanceActive ? "top-10 sm:top-12 md:top-14" : "top-0"
+                "group/header fixed left-0 right-0 z-[100] transition-all duration-300",
+                isMaintenanceActive ? "top-10 sm:top-12 md:top-14" : "top-0",
+                showSolidNav
+                    ? "bg-white/95 dark:bg-[#0a0c10]/95 backdrop-blur-xl shadow-lg border-b border-slate-200/50 dark:border-white/10 is-scrolled"
+                    : "bg-transparent backdrop-blur-none shadow-none border-transparent is-top-transparent"
             )}
         >
             <motion.div
-                style={{ opacity: borderOpacity }}
+                style={{ opacity: showSolidNav ? 1 : borderOpacity }}
                 className="absolute inset-x-0 bottom-0 h-px bg-slate-200/50 dark:bg-white/5"
             />
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 md:h-24 flex items-center justify-between gap-2 sm:gap-4">
@@ -450,8 +657,10 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                     </motion.div>
                     <div className="flex flex-col">
                         <motion.span
-                            style={{ color: isDark ? darkColor : color }}
-                            className="text-lg sm:text-2xl font-black uppercase tracking-tighter italic leading-none"
+                            className={cn(
+                                "text-lg sm:text-2xl font-black uppercase tracking-tighter italic leading-none transition-colors",
+                                showSolidNav ? "text-slate-900 dark:text-white" : "text-white group-[.is-scrolled]/header:text-slate-900 dark:group-[.is-scrolled]/header:text-white"
+                            )}
                         >
                             {brandWord1}<span style={{ color: themeColor }}>{brandWord2}</span>
                         </motion.span>
@@ -472,16 +681,22 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                         className="relative px-3 xl:px-5 py-2 group overflow-hidden flex items-center gap-1.5 transition-all hover:bg-slate-50 dark:hover:bg-white/5 rounded-full"
                     >
                         <motion.span
-                            style={{ color: selectedBarangay !== "All" ? themeColor : (isDark ? darkColor : color) }}
-                            className="inline-flex shrink-0"
+                            style={selectedBarangay !== "All" ? { color: themeColor } : undefined}
+                            className={cn(
+                                "inline-flex shrink-0 transition-colors",
+                                selectedBarangay === "All" && (showSolidNav ? "text-slate-900 dark:text-white" : "text-white group-[.is-scrolled]/header:text-slate-900 dark:group-[.is-scrolled]/header:text-white")
+                            )}
                         >
                             <MapPin className="w-3.5 h-3.5" />
                         </motion.span>
                         <div className="flex flex-col items-start leading-none">
                             <span className="text-[8px] font-black uppercase text-slate-400 tracking-wider">Jurisdiction</span>
                             <motion.span
-                                className="text-[10px] xl:text-[11px] font-bold uppercase tracking-wider"
-                                style={{ color: selectedBarangay !== "All" ? themeColor : (isDark ? darkColor : color) }}
+                                className={cn(
+                                    "text-[10px] xl:text-[11px] font-bold uppercase tracking-wider transition-colors",
+                                    selectedBarangay === "All" && (showSolidNav ? "text-slate-900 dark:text-white" : "text-white group-[.is-scrolled]/header:text-slate-900 dark:group-[.is-scrolled]/header:text-white")
+                                )}
+                                style={selectedBarangay !== "All" ? { color: themeColor } : undefined}
                             >
                                 {selectedBarangay === "All" ? "All Barangays" : selectedBarangay}
                             </motion.span>
@@ -493,6 +708,86 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                     {/* Main nav links */}
                     {mainLinks.map((link) => {
                         const isActive = isLinkActive(link.href);
+                        if (link.name === "About") {
+                            return (
+                                <div
+                                    key={link.name}
+                                    className="relative group/about"
+                                    onMouseEnter={() => setIsAboutHovered(true)}
+                                    onMouseLeave={() => setIsAboutHovered(false)}
+                                >
+                                    <button
+                                        type="button"
+                                        className="relative px-3 xl:px-4 py-2.5 pb-3 group overflow-hidden rounded-full flex items-center gap-1 xl:gap-1.5 transition-colors duration-200"
+                                        style={{ color: isActive ? themeColor : undefined }}
+                                    >
+                                        {isActive && (
+                                            <motion.div
+                                                layoutId="activeTab"
+                                                className="absolute inset-0 rounded-full -z-0"
+                                                style={{ backgroundColor: `${themeColor}18` }}
+                                                initial={false}
+                                                transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                                            />
+                                        )}
+                                        <motion.div
+                                            style={{ color: isActive ? themeColor : undefined }}
+                                            className={cn(
+                                                "relative z-10 text-[10px] xl:text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 xl:gap-1.5 whitespace-nowrap transition-colors",
+                                                !isActive && (showSolidNav ? "text-slate-900 dark:text-white" : "text-white group-[.is-scrolled]/header:text-slate-900 dark:group-[.is-scrolled]/header:text-white")
+                                            )}
+                                        >
+                                            <link.icon
+                                                className={cn(
+                                                    "w-3.5 h-3.5 transition-all duration-200",
+                                                    isActive ? "opacity-100 scale-110" : "opacity-60 group-hover/about:opacity-100"
+                                                )}
+                                            />
+                                            <span>
+                                                {link.name}
+                                            </span>
+                                            <ChevronDown className="w-3 h-3 text-slate-400 transition-transform duration-355 group-hover/about:rotate-180" />
+                                        </motion.div>
+                                    </button>
+
+                                    <div
+                                        className={cn(
+                                            "absolute left-1/2 -translate-x-1/2 top-[80%] pt-4 w-[350px] z-[120] transition-all duration-200 ease-out",
+                                            isAboutHovered
+                                                ? "opacity-100 visible translate-y-0 scale-100 pointer-events-auto"
+                                                : "opacity-0 invisible translate-y-2 scale-95 pointer-events-none group-hover/about:opacity-100 group-hover/about:visible group-hover/about:translate-y-0 group-hover/about:scale-100 group-hover/about:pointer-events-auto"
+                                        )}
+                                    >
+                                        <div
+                                            className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-white/10 rounded-[2rem] shadow-2xl overflow-hidden p-3 grid grid-cols-1 gap-1.5"
+                                            style={{ boxShadow: "0 30px 60px -15px rgba(0,0,0,0.15)" }}
+                                        >
+                                            {aboutItems.map((item) => (
+                                                <Link
+                                                    key={item.name}
+                                                    href={item.href}
+                                                    onClick={() => setIsAboutHovered(false)}
+                                                    className="flex items-center gap-3.5 p-3.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-white/5 transition-colors group/item"
+                                                >
+                                                    <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 group-hover/item:scale-105 shadow-sm", item.color)}>
+                                                        <item.icon className="w-5 h-5" />
+                                                    </div>
+                                                    <div className="flex flex-col text-left">
+                                                        <span className="text-[10px] xl:text-[11px] font-black text-slate-800 dark:text-white uppercase tracking-wider leading-none">
+                                                            {item.name}
+                                                        </span>
+                                                        <span className="text-[9px] text-slate-400 dark:text-slate-500 font-bold tracking-tight mt-1 leading-tight uppercase italic text-left">
+                                                            {item.desc}
+                                                        </span>
+                                                    </div>
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        }
+
                         if (link.name === "Services") {
                             return (
                                 <div
@@ -519,8 +814,11 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                             />
                                         )}
                                         <motion.div
-                                            style={{ color: isActive ? themeColor : (isDark ? darkColor : color) }}
-                                            className="relative z-10 text-[10px] xl:text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 xl:gap-1.5 whitespace-nowrap"
+                                            style={{ color: isActive ? themeColor : undefined }}
+                                            className={cn(
+                                                "relative z-10 text-[10px] xl:text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 xl:gap-1.5 whitespace-nowrap transition-colors",
+                                                !isActive && (showSolidNav ? "text-slate-900 dark:text-white" : "text-white group-[.is-scrolled]/header:text-slate-900 dark:group-[.is-scrolled]/header:text-white")
+                                            )}
                                         >
                                             <link.icon
                                                 className={cn(
@@ -535,137 +833,131 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                         </motion.div>
                                     </button>
 
-                                    <AnimatePresence>
-                                        {isServicesHovered && (
-                                            <motion.div
-                                                initial={{ opacity: 0, y: 12, scale: 0.95 }}
-                                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                                exit={{ opacity: 0, y: 12, scale: 0.95 }}
-                                                transition={{ duration: 0.2, ease: "easeOut" }}
-                                                className="absolute left-1/2 -translate-x-1/2 top-[80%] pt-4 z-[120]"
-                                            >
-                                                <div
-                                                    className="w-[340px] bg-white dark:bg-slate-900 border border-slate-100 dark:border-white/10 rounded-[2rem] shadow-2xl p-3 grid grid-cols-1 gap-1.5"
-                                                    style={{ boxShadow: "0 30px 60px -15px rgba(0,0,0,0.15)" }}
-                                                >
-                                                    {displayedCategories.map((cat: any) => {
-                                                        if (cat.hasSubmenu) {
-                                                            return (
+                                    <div
+                                        className={cn(
+                                            "absolute left-1/2 -translate-x-1/2 top-[80%] pt-4 z-[120] transition-all duration-200 ease-out",
+                                            isServicesHovered
+                                                ? "opacity-100 visible translate-y-0 scale-100 pointer-events-auto"
+                                                : "opacity-0 invisible translate-y-2 scale-95 pointer-events-none group-hover/services:opacity-100 group-hover/services:visible group-hover/services:translate-y-0 group-hover/services:scale-100 group-hover/services:pointer-events-auto"
+                                        )}
+                                    >
+                                        <div
+                                            className="w-[340px] bg-white dark:bg-slate-900 border border-slate-100 dark:border-white/10 rounded-[2rem] shadow-2xl p-3 grid grid-cols-1 gap-1.5"
+                                            style={{ boxShadow: "0 30px 60px -15px rgba(0,0,0,0.15)" }}
+                                        >
+                                            {displayedCategories.map((cat: any) => {
+                                                if (cat.hasSubmenu) {
+                                                    return (
+                                                        <div
+                                                            key={cat.name}
+                                                            className="relative group/sub"
+                                                            onMouseEnter={() => setIsBuildingSubHovered(true)}
+                                                            onMouseLeave={() => setIsBuildingSubHovered(false)}
+                                                        >
+                                                            <div
+                                                                className={cn(
+                                                                    "flex items-center justify-between p-3.5 rounded-2xl transition-colors cursor-pointer group/item",
+                                                                    isBuildingSubHovered
+                                                                        ? "bg-amber-500/10 dark:bg-amber-500/15"
+                                                                        : "hover:bg-slate-50 dark:hover:bg-white/5"
+                                                                )}
+                                                            >
+                                                                <div className="flex items-center gap-3.5">
+                                                                    <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 group-hover/item:scale-105 shadow-sm", cat.color)}>
+                                                                        <cat.icon className="w-5 h-5" />
+                                                                    </div>
+                                                                    <div className="flex flex-col text-left">
+                                                                        <span className="text-[10px] xl:text-[11px] font-black text-slate-800 dark:text-white uppercase tracking-wider leading-none">
+                                                                            {cat.name}
+                                                                        </span>
+                                                                        <span className="text-[9px] text-slate-400 dark:text-slate-500 font-bold tracking-tight mt-1 leading-tight uppercase italic">
+                                                                            {cat.desc}
+                                                                        </span>
+                                                                    </div>
+                                                                </div>
+                                                                <ChevronRight
+                                                                    className={cn(
+                                                                        "w-4 h-4 transition-all shrink-0 ml-1",
+                                                                        isBuildingSubHovered ? "text-amber-500 translate-x-1" : "text-slate-400 group-hover/item:text-amber-500 group-hover/item:translate-x-0.5"
+                                                                    )}
+                                                                />
+                                                            </div>
+
+                                                            {/* Side Submenu Panel */}
+                                                            <div
+                                                                style={{ position: "absolute", left: "100%", top: "-8px" }}
+                                                                className={cn(
+                                                                    "pl-3.5 w-[344px] z-[130] transition-all duration-150 ease-out",
+                                                                    isBuildingSubHovered
+                                                                        ? "opacity-100 visible translate-x-0 scale-100 pointer-events-auto"
+                                                                        : "opacity-0 invisible -translate-x-2 scale-95 pointer-events-none group-hover/sub:opacity-100 group-hover/sub:visible group-hover/sub:translate-x-0 group-hover/sub:scale-100 group-hover/sub:pointer-events-auto"
+                                                                )}
+                                                            >
                                                                 <div
-                                                                    key={cat.name}
-                                                                    className="relative"
-                                                                    onMouseEnter={() => setIsBuildingSubHovered(true)}
-                                                                    onMouseLeave={() => setIsBuildingSubHovered(false)}
+                                                                    className="w-[330px] bg-white dark:bg-slate-900 border border-slate-100 dark:border-white/10 rounded-[2rem] shadow-2xl p-3 grid grid-cols-1 gap-1.5 backdrop-blur-xl"
+                                                                    style={{ boxShadow: "0 30px 60px -15px rgba(0,0,0,0.2)" }}
                                                                 >
-                                                                    <div
-                                                                        className={cn(
-                                                                            "flex items-center justify-between p-3.5 rounded-2xl transition-colors cursor-pointer group/item",
-                                                                            isBuildingSubHovered
-                                                                                ? "bg-amber-500/10 dark:bg-amber-500/15"
-                                                                                : "hover:bg-slate-50 dark:hover:bg-white/5"
-                                                                        )}
-                                                                    >
-                                                                        <div className="flex items-center gap-3.5">
-                                                                            <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 group-hover/item:scale-105 shadow-sm", cat.color)}>
-                                                                                <cat.icon className="w-5 h-5" />
+                                                                    <div className="px-3 py-1.5 border-b border-slate-100 dark:border-white/5 mb-1 flex items-center justify-between">
+                                                                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                                                                            Engineering Clearances
+                                                                        </span>
+                                                                    </div>
+                                                                    {buildingSubPermits.map((sub: any) => (
+                                                                        <Link
+                                                                            key={sub.name}
+                                                                            href={sub.href}
+                                                                            onClick={() => {
+                                                                                setIsServicesHovered(false);
+                                                                                setIsBuildingSubHovered(false);
+                                                                            }}
+                                                                            className="flex items-center gap-3.5 p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-white/5 transition-colors group/subitem"
+                                                                        >
+                                                                            <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 group-hover/subitem:scale-105 shadow-sm", sub.color)}>
+                                                                                <sub.icon className="w-4 h-4" />
                                                                             </div>
                                                                             <div className="flex flex-col text-left">
                                                                                 <span className="text-[10px] xl:text-[11px] font-black text-slate-800 dark:text-white uppercase tracking-wider leading-none">
-                                                                                    {cat.name}
+                                                                                    {sub.name}
                                                                                 </span>
                                                                                 <span className="text-[9px] text-slate-400 dark:text-slate-500 font-bold tracking-tight mt-1 leading-tight uppercase italic">
-                                                                                    {cat.desc}
+                                                                                    {sub.desc}
                                                                                 </span>
                                                                             </div>
-                                                                        </div>
-                                                                        <ChevronRight
-                                                                            className={cn(
-                                                                                "w-4 h-4 transition-all shrink-0 ml-1",
-                                                                                isBuildingSubHovered ? "text-amber-500 translate-x-1" : "text-slate-400 group-hover/item:text-amber-500 group-hover/item:translate-x-0.5"
-                                                                            )}
-                                                                        />
-                                                                    </div>
+                                                                        </Link>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                }
 
-                                                                    {/* Side Submenu Panel (Directly aligned with this source item) */}
-                                                                    <AnimatePresence>
-                                                                        {isBuildingSubHovered && (
-                                                                            <motion.div
-                                                                                initial={{ opacity: 0, x: -8, scale: 0.96 }}
-                                                                                animate={{ opacity: 1, x: 0, scale: 1 }}
-                                                                                exit={{ opacity: 0, x: -8, scale: 0.96 }}
-                                                                                transition={{ duration: 0.15, ease: "easeOut" }}
-                                                                                style={{ position: "absolute", left: "100%", top: "-8px" }}
-                                                                                className="pl-3.5 w-[344px] z-[130]"
-                                                                            >
-                                                                                <div
-                                                                                    className="w-[330px] bg-white dark:bg-slate-900 border border-slate-100 dark:border-white/10 rounded-[2rem] shadow-2xl p-3 grid grid-cols-1 gap-1.5 backdrop-blur-xl"
-                                                                                    style={{ boxShadow: "0 30px 60px -15px rgba(0,0,0,0.2)" }}
-                                                                                >
-                                                                                    <div className="px-3 py-1.5 border-b border-slate-100 dark:border-white/5 mb-1 flex items-center justify-between">
-                                                                                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
-                                                                                            Engineering Clearances
-                                                                                        </span>
-                                                                                    </div>
-                                                                                    {buildingSubPermits.map((sub: any) => (
-                                                                                        <Link
-                                                                                            key={sub.name}
-                                                                                            href={sub.href}
-                                                                                            onClick={() => {
-                                                                                                setIsServicesHovered(false);
-                                                                                                setIsBuildingSubHovered(false);
-                                                                                            }}
-                                                                                            className="flex items-center gap-3.5 p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-white/5 transition-colors group/subitem"
-                                                                                        >
-                                                                                            <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 group-hover/subitem:scale-105 shadow-sm", sub.color)}>
-                                                                                                <sub.icon className="w-4 h-4" />
-                                                                                            </div>
-                                                                                            <div className="flex flex-col text-left">
-                                                                                                <span className="text-[10px] xl:text-[11px] font-black text-slate-800 dark:text-white uppercase tracking-wider leading-none">
-                                                                                                    {sub.name}
-                                                                                                </span>
-                                                                                                <span className="text-[9px] text-slate-400 dark:text-slate-500 font-bold tracking-tight mt-1 leading-tight uppercase italic">
-                                                                                                    {sub.desc}
-                                                                                                </span>
-                                                                                            </div>
-                                                                                        </Link>
-                                                                                    ))}
-                                                                                </div>
-                                                                            </motion.div>
-                                                                        )}
-                                                                    </AnimatePresence>
-                                                                </div>
-                                                            );
-                                                        }
-
-                                                        return (
-                                                            <Link
-                                                                key={cat.name}
-                                                                href={cat.href}
-                                                                onMouseEnter={() => setIsBuildingSubHovered(false)}
-                                                                onClick={() => {
-                                                                    setIsServicesHovered(false);
-                                                                    setIsBuildingSubHovered(false);
-                                                                }}
-                                                                className="flex items-center gap-3.5 p-3.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-white/5 transition-colors group/item"
-                                                            >
-                                                                <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 group-hover/item:scale-105 shadow-sm", cat.color)}>
-                                                                    <cat.icon className="w-5 h-5" />
-                                                                </div>
-                                                                <div className="flex flex-col text-left">
-                                                                    <span className="text-[10px] xl:text-[11px] font-black text-slate-800 dark:text-white uppercase tracking-wider leading-none">
-                                                                        {cat.name}
-                                                                    </span>
-                                                                    <span className="text-[9px] text-slate-400 dark:text-slate-500 font-bold tracking-tight mt-1 leading-tight uppercase italic">
-                                                                        {cat.desc}
-                                                                    </span>
-                                                                </div>
-                                                            </Link>
-                                                        );
-                                                    })}
-                                                </div>
-                                            </motion.div>
-                                        )}
-                                    </AnimatePresence>
+                                                return (
+                                                    <Link
+                                                        key={cat.name}
+                                                        href={cat.href}
+                                                        onMouseEnter={() => setIsBuildingSubHovered(false)}
+                                                        onClick={() => {
+                                                            setIsServicesHovered(false);
+                                                            setIsBuildingSubHovered(false);
+                                                        }}
+                                                        className="flex items-center gap-3.5 p-3.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-white/5 transition-colors group/item"
+                                                    >
+                                                        <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 group-hover/item:scale-105 shadow-sm", cat.color)}>
+                                                            <cat.icon className="w-5 h-5" />
+                                                        </div>
+                                                        <div className="flex flex-col text-left">
+                                                            <span className="text-[10px] xl:text-[11px] font-black text-slate-800 dark:text-white uppercase tracking-wider leading-none">
+                                                                {cat.name}
+                                                            </span>
+                                                            <span className="text-[9px] text-slate-400 dark:text-slate-500 font-bold tracking-tight mt-1 leading-tight uppercase italic">
+                                                                {cat.desc}
+                                                            </span>
+                                                        </div>
+                                                    </Link>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
                                 </div>
                             );
                         }
@@ -693,8 +985,11 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                             />
                                         )}
                                         <motion.div
-                                            style={{ color: isActive ? themeColor : (isDark ? darkColor : color) }}
-                                            className="relative z-10 text-[10px] xl:text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 xl:gap-1.5 whitespace-nowrap"
+                                            style={{ color: isActive ? themeColor : undefined }}
+                                            className={cn(
+                                                "relative z-10 text-[10px] xl:text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 xl:gap-1.5 whitespace-nowrap transition-colors",
+                                                !isActive && (showSolidNav ? "text-slate-900 dark:text-white" : "text-white group-[.is-scrolled]/header:text-slate-900 dark:group-[.is-scrolled]/header:text-white")
+                                            )}
                                         >
                                             <link.icon
                                                 className={cn(
@@ -709,48 +1004,45 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                         </motion.div>
                                     </button>
 
-                                    <AnimatePresence>
-                                        {isEmergencyHovered && (
-                                            <motion.div
-                                                initial={{ opacity: 0, y: 12, scale: 0.95 }}
-                                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                                exit={{ opacity: 0, y: 12, scale: 0.95 }}
-                                                transition={{ duration: 0.2, ease: "easeOut" }}
-                                                className="absolute right-0 top-[80%] pt-4 w-[340px] z-[120]"
-                                            >
-                                                <div
-                                                    className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-white/10 rounded-[2rem] shadow-2xl overflow-hidden p-3 grid grid-cols-1 gap-1.5"
-                                                    style={{ boxShadow: "0 30px 60px -15px rgba(0,0,0,0.15)" }}
-                                                >
-                                                    {emergencyItems.map((item) => (
-                                                        <Link
-                                                            key={item.name}
-                                                            href={item.href}
-                                                            onClick={(e) => {
-                                                                if (item.href.startsWith("/#")) {
-                                                                    handleNavClick(e, item.href);
-                                                                }
-                                                                setIsEmergencyHovered(false);
-                                                            }}
-                                                            className="flex items-center gap-3.5 p-3.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-white/5 transition-colors group/item"
-                                                        >
-                                                            <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 group-hover/item:scale-105 shadow-sm", item.color)}>
-                                                                <item.icon className="w-5 h-5" />
-                                                            </div>
-                                                            <div className="flex flex-col text-left">
-                                                                <span className="text-[10px] xl:text-[11px] font-black text-slate-800 dark:text-white uppercase tracking-wider leading-none">
-                                                                    {item.name}
-                                                                </span>
-                                                                <span className="text-[9px] text-slate-400 dark:text-slate-500 font-bold tracking-tight mt-1 leading-tight uppercase italic">
-                                                                    {item.desc}
-                                                                </span>
-                                                            </div>
-                                                        </Link>
-                                                    ))}
-                                                </div>
-                                            </motion.div>
+                                    <div
+                                        className={cn(
+                                            "absolute right-0 top-[80%] pt-4 w-[340px] z-[120] transition-all duration-200 ease-out",
+                                            isEmergencyHovered
+                                                ? "opacity-100 visible translate-y-0 scale-100 pointer-events-auto"
+                                                : "opacity-0 invisible translate-y-2 scale-95 pointer-events-none group-hover/emergency:opacity-100 group-hover/emergency:visible group-hover/emergency:translate-y-0 group-hover/emergency:scale-100 group-hover/emergency:pointer-events-auto"
                                         )}
-                                    </AnimatePresence>
+                                    >
+                                        <div
+                                            className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-white/10 rounded-[2rem] shadow-2xl overflow-hidden p-3 grid grid-cols-1 gap-1.5"
+                                            style={{ boxShadow: "0 30px 60px -15px rgba(0,0,0,0.15)" }}
+                                        >
+                                            {emergencyItems.map((item) => (
+                                                <Link
+                                                    key={item.name}
+                                                    href={item.href}
+                                                    onClick={(e) => {
+                                                        if (item.href.startsWith("/#")) {
+                                                            handleNavClick(e, item.href);
+                                                        }
+                                                        setIsEmergencyHovered(false);
+                                                    }}
+                                                    className="flex items-center gap-3.5 p-3.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-white/5 transition-colors group/item"
+                                                >
+                                                    <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 group-hover/item:scale-105 shadow-sm", item.color)}>
+                                                        <item.icon className="w-5 h-5" />
+                                                    </div>
+                                                    <div className="flex flex-col text-left">
+                                                        <span className="text-[10px] xl:text-[11px] font-black text-slate-800 dark:text-white uppercase tracking-wider leading-none">
+                                                            {item.name}
+                                                        </span>
+                                                        <span className="text-[9px] text-slate-400 dark:text-slate-500 font-bold tracking-tight mt-1 leading-tight uppercase italic">
+                                                            {item.desc}
+                                                        </span>
+                                                    </div>
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    </div>
                                 </div>
                             );
                         }
@@ -778,8 +1070,11 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                             />
                                         )}
                                         <motion.div
-                                            style={{ color: isActive ? themeColor : (isDark ? darkColor : color) }}
-                                            className="relative z-10 text-[10px] xl:text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 xl:gap-1.5 whitespace-nowrap"
+                                            style={{ color: isActive ? themeColor : undefined }}
+                                            className={cn(
+                                                "relative z-10 text-[10px] xl:text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 xl:gap-1.5 whitespace-nowrap transition-colors",
+                                                !isActive && (showSolidNav ? "text-slate-900 dark:text-white" : "text-white group-[.is-scrolled]/header:text-slate-900 dark:group-[.is-scrolled]/header:text-white")
+                                            )}
                                         >
                                             <link.icon
                                                 className={cn(
@@ -794,48 +1089,45 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                         </motion.div>
                                     </button>
 
-                                    <AnimatePresence>
-                                        {isUpdatesHovered && (
-                                            <motion.div
-                                                initial={{ opacity: 0, y: 12, scale: 0.95 }}
-                                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                                exit={{ opacity: 0, y: 12, scale: 0.95 }}
-                                                transition={{ duration: 0.2, ease: "easeOut" }}
-                                                className="absolute left-1/2 -translate-x-1/2 top-[80%] pt-4 w-[340px] z-[120]"
-                                            >
-                                                <div
-                                                    className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-white/10 rounded-[2rem] shadow-2xl overflow-hidden p-3 grid grid-cols-1 gap-1.5"
-                                                    style={{ boxShadow: "0 30px 60px -15px rgba(0,0,0,0.15)" }}
-                                                >
-                                                    {updatesItems.map((item) => (
-                                                        <Link
-                                                            key={item.name}
-                                                            href={item.href}
-                                                            onClick={(e) => {
-                                                                if (item.href.startsWith("/#")) {
-                                                                    handleNavClick(e, item.href);
-                                                                }
-                                                                setIsUpdatesHovered(false);
-                                                            }}
-                                                            className="flex items-center gap-3.5 p-3.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-white/5 transition-colors group/item"
-                                                        >
-                                                            <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 group-hover/item:scale-105 shadow-sm", item.color)}>
-                                                                <item.icon className="w-5 h-5" />
-                                                            </div>
-                                                            <div className="flex flex-col text-left">
-                                                                <span className="text-[10px] xl:text-[11px] font-black text-slate-800 dark:text-white uppercase tracking-wider leading-none">
-                                                                    {item.name}
-                                                                </span>
-                                                                <span className="text-[9px] text-slate-400 dark:text-slate-500 font-bold tracking-tight mt-1 leading-tight uppercase italic text-left">
-                                                                    {item.desc}
-                                                                </span>
-                                                            </div>
-                                                        </Link>
-                                                    ))}
-                                                </div>
-                                            </motion.div>
+                                    <div
+                                        className={cn(
+                                            "absolute left-1/2 -translate-x-1/2 top-[80%] pt-4 w-[340px] z-[120] transition-all duration-200 ease-out",
+                                            isUpdatesHovered
+                                                ? "opacity-100 visible translate-y-0 scale-100 pointer-events-auto"
+                                                : "opacity-0 invisible translate-y-2 scale-95 pointer-events-none group-hover/updates:opacity-100 group-hover/updates:visible group-hover/updates:translate-y-0 group-hover/updates:scale-100 group-hover/updates:pointer-events-auto"
                                         )}
-                                    </AnimatePresence>
+                                    >
+                                        <div
+                                            className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-white/10 rounded-[2rem] shadow-2xl overflow-hidden p-3 grid grid-cols-1 gap-1.5"
+                                            style={{ boxShadow: "0 30px 60px -15px rgba(0,0,0,0.15)" }}
+                                        >
+                                            {updatesItems.map((item) => (
+                                                <Link
+                                                    key={item.name}
+                                                    href={item.href}
+                                                    onClick={(e) => {
+                                                        if (item.href.startsWith("/#")) {
+                                                            handleNavClick(e, item.href);
+                                                        }
+                                                        setIsUpdatesHovered(false);
+                                                    }}
+                                                    className="flex items-center gap-3.5 p-3.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-white/5 transition-colors group/item"
+                                                >
+                                                    <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 group-hover/item:scale-105 shadow-sm", item.color)}>
+                                                        <item.icon className="w-5 h-5" />
+                                                    </div>
+                                                    <div className="flex flex-col text-left">
+                                                        <span className="text-[10px] xl:text-[11px] font-black text-slate-800 dark:text-white uppercase tracking-wider leading-none">
+                                                            {item.name}
+                                                        </span>
+                                                        <span className="text-[9px] text-slate-400 dark:text-slate-500 font-bold tracking-tight mt-1 leading-tight uppercase italic text-left">
+                                                            {item.desc}
+                                                        </span>
+                                                    </div>
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    </div>
                                 </div>
                             );
                         }
@@ -857,8 +1149,11 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                     />
                                 )}
                                 <motion.div
-                                    className="relative z-10 text-[10px] xl:text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 xl:gap-1.5 transition-colors duration-200 whitespace-nowrap"
-                                    style={{ color: isActive ? themeColor : (isDark ? darkColor : color) }}
+                                    className={cn(
+                                        "relative z-10 text-[10px] xl:text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 xl:gap-1.5 transition-colors duration-200 whitespace-nowrap",
+                                        !isActive && (showSolidNav ? "text-slate-900 dark:text-white" : "text-white group-[.is-scrolled]/header:text-slate-900 dark:group-[.is-scrolled]/header:text-white")
+                                    )}
+                                    style={{ color: isActive ? themeColor : undefined }}
                                 >
                                     <link.icon
                                         className={cn(
@@ -946,26 +1241,26 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                             {/* Theme Toggle Row */}
                                             <div className="flex items-center justify-between px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors">
                                                 <div className="flex items-center gap-3">
-                                                    {isDark
-                                                        ? <Moon className="w-4 h-4 text-slate-400" />
-                                                        : <Sun className="w-4 h-4 text-slate-400" />
-                                                    }
-                                                    <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                                                    <Moon data-theme-icon="sun" className="w-4 h-4 text-slate-400 hidden dark:block" />
+                                                    <Sun data-theme-icon="moon" className="w-4 h-4 text-slate-400 block dark:hidden" />
+                                                    <span data-theme-label="true" className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                                                         {isDark ? "Dark Mode" : "Light Mode"}
                                                     </span>
                                                 </div>
                                                 {/* Toggle Switch */}
                                                 <button
-                                                    onClick={() => setTheme(isDark ? "light" : "dark")}
+                                                    type="button"
+                                                    data-theme-toggle-btn="true"
+                                                    onClick={handleThemeToggle}
                                                     className={cn(
-                                                        "w-10 h-5.5 rounded-full relative transition-all duration-300 flex items-center px-0.5",
+                                                        "w-10 h-5.5 rounded-full relative transition-all duration-300 flex items-center px-0.5 cursor-pointer",
                                                         isDark ? "bg-slate-700" : "bg-slate-200"
                                                     )}
                                                     style={isDark ? { backgroundColor: `${themeColor}80` } : undefined}
                                                 >
                                                     <motion.div
                                                         layout
-                                                        className="w-4 h-4 rounded-full bg-white shadow-sm"
+                                                        className="w-4 h-4 rounded-full bg-white shadow-sm dark:translate-x-[18px]"
                                                         animate={{ x: isDark ? 18 : 0 }}
                                                         transition={{ type: "spring", stiffness: 500, damping: 30 }}
                                                     />
@@ -1090,10 +1385,14 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                         <div className="flex items-center gap-2">
                             {/* Theme toggle for guest */}
                             <button
-                                onClick={() => setTheme(isDark ? "light" : "dark")}
-                                className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
+                                type="button"
+                                data-theme-toggle-btn="true"
+                                onClick={handleThemeToggle}
+                                aria-label="Toggle Dark or Light Mode"
+                                className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all cursor-pointer"
                             >
-                                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                                <Sun data-theme-icon="sun" className="w-4 h-4 hidden dark:block" />
+                                <Moon data-theme-icon="moon" className="w-4 h-4 block dark:hidden" />
                             </button>
                             <Link href="/auth/login" className="active:scale-95 transition-all">
                                 <Button
@@ -1101,8 +1400,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                     className="text-white font-black uppercase tracking-widest px-5 xl:px-8 rounded-2xl h-10 xl:h-12 flex items-center gap-2 text-[10px] border-none"
                                 >
                                     <LogIn className="w-4 h-4" />
-                                    <span className="hidden xl:inline">Access Resident Hub</span>
-                                    <span className="xl:hidden">Login</span>
+                                    <span>Log In</span>
                                 </Button>
                             </Link>
                         </div>
@@ -1113,10 +1411,14 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                 <div className="flex lg:hidden items-center gap-2">
                     {/* Theme toggle */}
                     <button
-                        onClick={() => setTheme(isDark ? "light" : "dark")}
-                        className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-white bg-slate-100/80 dark:bg-slate-800/80 transition-all"
+                        type="button"
+                        data-theme-toggle-btn="true"
+                        onClick={handleThemeToggle}
+                        aria-label="Toggle Dark or Light Mode"
+                        className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-white bg-slate-100/80 dark:bg-slate-800/80 transition-all cursor-pointer"
                     >
-                        {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                        <Sun data-theme-icon="sun" className="w-4 h-4 hidden dark:block" />
+                        <Moon data-theme-icon="moon" className="w-4 h-4 block dark:hidden" />
                     </button>
                     {/* Hamburger */}
                     <button
@@ -1228,6 +1530,81 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                     <div className="grid grid-cols-1 gap-1.5">
                                         {mainLinks.map((link) => {
                                             const isMobileActive = isLinkActive(link.href);
+                                            if (link.name === "About") {
+                                                return (
+                                                    <div key={link.name} className="flex flex-col gap-1">
+                                                        <button
+                                                            onClick={() => setIsMobileAboutOpen(!isMobileAboutOpen)}
+                                                            className="flex items-center justify-between p-3 rounded-xl border transition-all active:scale-[0.98] w-full text-left"
+                                                            style={isMobileActive
+                                                                ? { borderColor: `${themeColor}40`, backgroundColor: `${themeColor}0d` }
+                                                                : { borderColor: "transparent", backgroundColor: undefined }
+                                                            }
+                                                        >
+                                                            <div className="flex items-center gap-3">
+                                                                <div
+                                                                    className="w-9 h-9 rounded-xl flex items-center justify-center transition-all bg-slate-100 dark:bg-white/10"
+                                                                    style={isMobileActive ? { backgroundColor: themeColor } : undefined}
+                                                                >
+                                                                    <link.icon
+                                                                        className="w-4 h-4"
+                                                                        style={{ color: isMobileActive ? "#fff" : themeColor }}
+                                                                    />
+                                                                </div>
+                                                                <span
+                                                                    className="text-sm font-bold uppercase tracking-wide text-slate-800 dark:text-white"
+                                                                    style={isMobileActive ? { color: themeColor } : undefined}
+                                                                >
+                                                                    {link.name}
+                                                                </span>
+                                                            </div>
+                                                            <ChevronDown
+                                                                className={cn(
+                                                                    "w-4 h-4 text-slate-400 transition-transform duration-250",
+                                                                    isMobileAboutOpen && "rotate-180"
+                                                                )}
+                                                            />
+                                                        </button>
+
+                                                        <AnimatePresence>
+                                                            {isMobileAboutOpen && (
+                                                                <motion.div
+                                                                    initial={{ height: 0, opacity: 0 }}
+                                                                    animate={{ height: "auto", opacity: 1 }}
+                                                                    exit={{ height: 0, opacity: 0 }}
+                                                                    transition={{ duration: 0.25 }}
+                                                                    className="overflow-hidden pl-4 pr-1 flex flex-col gap-1"
+                                                                >
+                                                                    {aboutItems.map((item) => (
+                                                                        <Link
+                                                                            key={item.name}
+                                                                            href={item.href}
+                                                                            onClick={() => {
+                                                                                setIsOpen(false);
+                                                                                setIsMobileAboutOpen(false);
+                                                                            }}
+                                                                            className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 transition-colors"
+                                                                        >
+                                                                            <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center shrink-0 shadow-sm", item.color)}>
+                                                                                <item.icon className="w-4 h-4" />
+                                                                            </div>
+                                                                            <div className="flex flex-col text-left">
+                                                                                <span className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider leading-none">
+                                                                                    {item.name}
+                                                                                </span>
+                                                                                <span className="text-[8px] text-slate-400 dark:text-slate-500 font-bold tracking-tight mt-0.5 leading-tight uppercase italic">
+                                                                                    {item.desc}
+                                                                                </span>
+                                                                            </div>
+                                                                        </Link>
+                                                                    ))}
+                                                                </motion.div>
+                                                            )}
+                                                        </AnimatePresence>
+                                                    </div>
+                                                );
+                                            }
+
                                             if (link.name === "Services") {
                                                 return (
                                                     <div key={link.name} className="flex flex-col gap-1">
@@ -1587,7 +1964,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                         style={{ backgroundColor: themeColor, boxShadow: `0 10px 15px -3px ${themeColor}33` }}
                                         className="w-full text-white h-12 rounded-xl font-bold uppercase tracking-wider text-xs shadow-xl active:scale-95 transition-all outline-none border-none"
                                     >
-                                        Access Member Hub
+                                        Log In
                                     </Button>
                                 </Link>
                             )}
@@ -1602,6 +1979,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                 barangays={barangays}
                 themeColor={themeColor}
             />
+            <script dangerouslySetInnerHTML={{ __html: inlineNavbarScrollScript }} />
         </motion.header>
     );
 }

@@ -18,15 +18,22 @@ export default async function UserLayout({
     const pathname = headersList.get("x-pathname") || "";
     const requestTarget = headersList.get("x-request-target") || pathname || "/";
 
-    const isPublicPath = 
+    const isPublicPath =
         pathname.startsWith("/user/dining") ||
         pathname.startsWith("/user/accommodation") ||
         pathname.startsWith("/user/tourism") ||
         pathname.startsWith("/user/news") ||
+        pathname.startsWith("/user/announcements") ||
         pathname.startsWith("/user/events") ||
         pathname.startsWith("/user/projects") ||
         pathname.startsWith("/user/officials") ||
-        pathname.startsWith("/user/hotlines");
+        pathname.startsWith("/user/hotlines") ||
+        pathname.startsWith("/user/church") ||
+        pathname.startsWith("/user/disasters") ||
+        pathname.startsWith("/user/ordinances") ||
+        pathname.startsWith("/user/updates") ||
+        pathname.startsWith("/user/citizens-charter") ||
+        pathname.startsWith("/user/jobs");
 
     const session = await getServerSession(authOptions);
 
@@ -48,9 +55,9 @@ export default async function UserLayout({
     }
 
     const settings = await getMultipleSystemSettings([
-        "site_logo", 
-        "brand_word_1", 
-        "brand_word_2", 
+        "site_logo",
+        "brand_word_1",
+        "brand_word_2",
         "theme_color",
         "maintenance_mode",
         "maintenance_mode_updated_at"
@@ -68,7 +75,7 @@ export default async function UserLayout({
     }
 
     return (
-        <UserLayoutClientWrapper 
+        <UserLayoutClientWrapper
             logoUrl={settings.get("site_logo") || ""}
             brandWord1={settings.get("brand_word_1") || "E"}
             brandWord2={settings.get("brand_word_2") || ""}

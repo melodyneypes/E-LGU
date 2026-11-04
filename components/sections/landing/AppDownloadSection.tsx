@@ -14,7 +14,7 @@ interface AppDownloadSectionProps {
 }
 
 export function AppDownloadSection({ themeColor, googlePlayUrl, appStoreUrl, apkDownloadUrl, isLoggedIn }: AppDownloadSectionProps) {
-    const [isMobile, setIsMobile] = React.useState(() => typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+    const [isMobile, setIsMobile] = React.useState(false);
     const [isVisible, setIsVisible] = React.useState(true);
 
     React.useEffect(() => {
@@ -109,7 +109,7 @@ export function AppDownloadSection({ themeColor, googlePlayUrl, appStoreUrl, apk
                 </div>
             ) : (
                 <motion.div
-                    initial="hidden"
+                    initial={false}
                     whileInView="visible"
                     viewport={{ once: true, margin: "100px" }}
                     variants={{
@@ -208,8 +208,9 @@ function AppCard({ app, themeColor, isMobile }: { app: any; themeColor?: string;
 
     return (
         <motion.div
+            initial={false}
             variants={{
-                hidden: { opacity: 0, y: 30 },
+                hidden: { opacity: 1, y: 0 },
                 visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } }
             }}
             className={cardClasses}

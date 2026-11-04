@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { configuredBarangays } from "@/lib/utils/lgu";
 
@@ -12,31 +12,23 @@ interface BarangayContextType {
 
 const BarangayContext = createContext<BarangayContextType | undefined>(undefined);
 
-function useSearchParamsSafe() {
-    try {
-        return useSearchParams();
-    } catch {
-        // During SSG or when not in a router context, return null
-        return null;
-    }
-}
-
-export function BarangayProvider({ children }: { children: React.ReactNode }) {
+function BarangayUrlSync({
+    setSelectedBarangay,
+    setIsLoading,
+}: {
+    setSelectedBarangay: (val: string) => void;
+    setIsLoading: (val: boolean) => void;
+}) {
     const router = useRouter();
-    const searchParams = useSearchParamsSafe();
+    const searchParams = useSearchParams();
     const pathname = usePathname();
-    const [selectedBarangay, setSelectedBarangay] = useState<string>("All");
-    const [isLoading, setIsLoading] = useState(false);
 
-    // Sync state with URL and localStorage
     useEffect(() => {
-        // Skip if searchParams is not available (during SSG)
         if (!searchParams) {
             setIsLoading(false);
             return;
         }
 
-        // Skip on auth routes to avoid interfering with auth redirections
         if (pathname.startsWith("/auth")) {
             setIsLoading(false);
             return;
@@ -69,10 +61,20 @@ export function BarangayProvider({ children }: { children: React.ReactNode }) {
             localStorage.removeItem("selectedBarangay");
             setSelectedBarangay("All");
         }
-        // Hide splash when URL settles
-        setIsLoading(false);
 
-        // Listen for global custom events to trigger loading overlay from navigation clicks
+        setIsLoading(false);
+    }, [searchParams, pathname, router, setSelectedBarangay, setIsLoading]);
+
+    return null;
+}
+
+export function BarangayProvider({ children }: { children: React.ReactNode }) {
+    const router = useRouter();
+    const pathname = usePathname();
+    const [selectedBarangay, setSelectedBarangay] = useState<string>("All");
+    const [isLoading, setIsLoading] = useState(false);
+
+    useEffect(() => {
         const handleGlobalLoadingTrigger = (e: Event) => {
             const customEvent = e as CustomEvent;
             const state = !!customEvent.detail;
@@ -88,30 +90,30 @@ export function BarangayProvider({ children }: { children: React.ReactNode }) {
         return () => {
             window.removeEventListener("trigger-global-loading", handleGlobalLoadingTrigger);
         };
-    }, [searchParams, pathname, router]);
+    }, []);
 
     const updateBarangay = (value: string) => {
-        // Skip if searchParams is not available (during SSG)
-        if (!searchParams) {
-            return;
-        }
-
         setIsLoading(true);
         setSelectedBarangay(value);
         localStorage.setItem("selectedBarangay", value);
 
-        const params = new URLSearchParams(searchParams.toString());
+        const currentSearch = typeof window !== "undefined" ? window.location.search : "";
+        const params = new URLSearchParams(currentSearch);
         if (value === "All") {
             params.delete("barangay");
         } else {
             params.set("barangay", value);
         }
 
-        router.push(`${pathname}?${params.toString()}`);
+        const queryString = params.toString();
+        router.push(queryString ? `${pathname}?${queryString}` : pathname);
     };
 
     return (
         <BarangayContext.Provider value={{ selectedBarangay, setSelectedBarangay: updateBarangay, isLoading }}>
+            <Suspense fallback={null}>
+                <BarangayUrlSync setSelectedBarangay={setSelectedBarangay} setIsLoading={setIsLoading} />
+            </Suspense>
             {children}
         </BarangayContext.Provider>
     );
@@ -120,7 +122,6 @@ export function BarangayProvider({ children }: { children: React.ReactNode }) {
 export function useBarangay() {
     const context = useContext(BarangayContext);
     if (context === undefined) {
-        // Return default values during SSG/SSR when context is not yet available
         return {
             selectedBarangay: "All",
             setSelectedBarangay: () => { },

@@ -28,7 +28,7 @@ interface LGUProjectsProps {
 
 export function LGUProjects({ projects }: LGUProjectsProps) {
     const filteredProjects = projects;
-    const [isMobile, setIsMobile] = React.useState(() => typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+    const [isMobile, setIsMobile] = React.useState(false);
 
     React.useEffect(() => {
         const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -74,7 +74,6 @@ export function LGUProjects({ projects }: LGUProjectsProps) {
 }
 
 function ProjectCard({ project, idx, isMobile }: { project: Project; idx: number; isMobile: boolean }) {
-    const [isImageLoading, setIsImageLoading] = React.useState(true);
     const [hasError, setHasError] = React.useState(false);
 
     const activeImageUrl = hasError ? lguConfig.assets.contentPlaceholder : (project.imageUrl || lguConfig.assets.contentPlaceholder);
@@ -86,31 +85,22 @@ function ProjectCard({ project, idx, isMobile }: { project: Project; idx: number
         >
             {/* Image Header */}
             <div className="relative h-32 md:h-56 w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
-                <div className={`absolute inset-0 z-10 flex items-center justify-center bg-slate-100 dark:bg-slate-800 transition-opacity duration-700 ${isImageLoading ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                    <Loader2 className="w-6 h-6 text-slate-400 animate-spin" />
-                </div>
-                <Image
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
                     src={activeImageUrl}
                     alt={project.title}
-                    fill
                     loading="lazy"
-                    onLoad={() => setIsImageLoading(false)}
                     onError={() => {
-                        setIsImageLoading(false);
                         setHasError(true);
                     }}
-                    className={cn(
-                        "object-cover transition-all duration-700",
-                        isImageLoading ? 'opacity-0 blur-sm scale-110' : 'opacity-100 blur-0 scale-100',
-                        "group-hover:scale-110"
-                    )}
+                    className="absolute inset-0 w-full h-full object-cover transition-all duration-700 group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-20 pointer-events-none" />
                 
                 <div className="absolute top-4 md:top-6 left-4 md:left-6 z-30">
                     <span className={cn(
                         "px-4 py-1.5 rounded-full text-[8px] font-black uppercase tracking-widest backdrop-blur-md border shadow-lg",
-                        project.status === "Completed" 
+                        project.status?.toUpperCase() === "COMPLETED" 
                             ? "bg-cyan-400 text-slate-950 font-bold border-cyan-300 shadow-[0_0_15px_rgba(0,210,255,0.4)]"
                             : "bg-primary/90 text-white border-white/20"
                     )}>
@@ -179,7 +169,7 @@ function ProjectCard({ project, idx, isMobile }: { project: Project; idx: number
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: idx * 0.1 }}

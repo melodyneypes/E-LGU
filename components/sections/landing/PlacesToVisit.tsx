@@ -19,7 +19,7 @@ export function PlacesToVisit({ spots }: PlacesToVisitProps) {
 
     const [activeIndex, setActiveIndex] = React.useState(0);
     const [isPaused, setIsPaused] = React.useState(false);
-    const [isMobile, setIsMobile] = React.useState(() => typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+    const [isMobile, setIsMobile] = React.useState(false);
 
     React.useEffect(() => {
         const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -43,6 +43,92 @@ export function PlacesToVisit({ spots }: PlacesToVisitProps) {
 
     if (!spots || spots.length === 0) return null;
 
+    // Inline self-bootstrapping Gallery spotlight script so auto-cycle and pagination dots work immediately
+    const inlineGalleryScript = `
+(function() {
+    function initGallerySpotlight() {
+        var root = document.getElementById("tourism");
+        if (!root || root.dataset.galleryInit === "1") return;
+        root.dataset.galleryInit = "1";
+
+        var cards = root.querySelectorAll("[data-gallery-card]");
+        var dots = root.querySelectorAll("[data-gallery-dot]");
+        var grid = root.querySelector("[data-gallery-grid]");
+        var count = cards.length;
+        if (count <= 1) return;
+
+        var idx = 0;
+        var paused = false;
+        var timer = null;
+
+        function setSpotlight(nextIdx) {
+            idx = ((nextIdx % count) + count) % count;
+            for (var i = 0; i < count; i++) {
+                var isActive = i === idx;
+                var card = cards[i];
+                if (card) {
+                    if (isActive) {
+                        card.classList.add("col-span-2", "ring-2", "ring-primary", "shadow-primary/20");
+                        card.classList.remove("col-span-1", "ring-1", "opacity-80");
+                        card.style.filter = "grayscale(0)";
+                    } else {
+                        card.classList.remove("col-span-2", "ring-2", "ring-primary", "shadow-primary/20");
+                        card.classList.add("col-span-1", "ring-1", "opacity-80");
+                        card.style.filter = "grayscale(0.4)";
+                    }
+                    var desc = card.querySelector("[data-gallery-desc]");
+                    if (desc) {
+                        desc.style.display = isActive ? "block" : "none";
+                    }
+                }
+                if (dots[i]) {
+                    if (isActive) {
+                        dots[i].classList.add("w-10", "bg-primary");
+                        dots[i].classList.remove("w-2.5", "bg-slate-200", "dark:bg-white/10");
+                    } else {
+                        dots[i].classList.remove("w-10", "bg-primary");
+                        dots[i].classList.add("w-2.5", "bg-slate-200", "dark:bg-white/10");
+                    }
+                }
+            }
+        }
+
+        function startTimer() {
+            if (timer) clearInterval(timer);
+            timer = setInterval(function() {
+                if (!paused) {
+                    setSpotlight(idx + 1);
+                }
+            }, 5000);
+        }
+
+        if (grid) {
+            grid.addEventListener("mouseenter", function() { paused = true; });
+            grid.addEventListener("mouseleave", function() { paused = false; });
+        }
+
+        for (var d = 0; d < dots.length; d++) {
+            (function(dotIndex) {
+                dots[dotIndex].addEventListener("click", function(e) {
+                    e.preventDefault();
+                    setSpotlight(dotIndex);
+                    startTimer();
+                });
+            })(d);
+        }
+
+        startTimer();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initGallerySpotlight);
+    } else {
+        initGallerySpotlight();
+    }
+    setTimeout(initGallerySpotlight, 200);
+})();
+`;
+
     return (
         <section id="tourism" className="pt-8 md:pt-12 pb-8 md:pb-12 px-6 max-w-7xl mx-auto">
             <div className="sticky md:static top-16 sm:top-20 md:top-auto z-40 md:z-auto pb-4 pt-6 -mx-6 px-6 md:mx-0 md:px-0 bg-white dark:bg-slate-950 md:bg-transparent md:dark:bg-transparent backdrop-blur-none flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 border-b border-slate-200/50 dark:border-white/5 md:border-none shadow-sm md:shadow-none mb-6 md:mb-0">
@@ -58,6 +144,7 @@ export function PlacesToVisit({ spots }: PlacesToVisitProps) {
             </div>
 
             <div
+                data-gallery-grid="true"
                 className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6 grid-flow-dense mt-6 md:mt-10 lg:mt-12"
                 onMouseEnter={() => setIsPaused(true)}
                 onMouseLeave={() => setIsPaused(false)}
@@ -65,6 +152,7 @@ export function PlacesToVisit({ spots }: PlacesToVisitProps) {
                 {displaySpots.map((spot, idx) => (
                     <GalleryCard 
                         key={spot.id} 
+                        idx={idx}
                         spot={spot} 
                         isActive={activeIndex === idx} 
                         activeIndex={activeIndex}
@@ -79,9 +167,11 @@ export function PlacesToVisit({ spots }: PlacesToVisitProps) {
                 {displaySpots.map((_, idx) => (
                     <button
                         key={idx}
+                        type="button"
+                        data-gallery-dot={idx}
                         onClick={() => setActiveIndex(idx)}
                         className={cn(
-                            "h-1 transition-all duration-500 rounded-full",
+                            "h-1 transition-all duration-500 rounded-full cursor-pointer",
                             activeIndex === idx ? "w-10 bg-primary" : "w-2.5 bg-slate-200 dark:bg-white/10"
                         )}
                     />
@@ -89,19 +179,26 @@ export function PlacesToVisit({ spots }: PlacesToVisitProps) {
             </div>
             
             <div className="flex justify-center mt-8 md:mt-12">
-                <div
-                    onClick={() => router.push("/user/tourism")}
-                    className="w-full md:w-[400px] px-8 py-3.5 md:py-5 bg-primary hover:opacity-90 text-white rounded-[2rem] font-black uppercase tracking-widest text-[9px] md:text-[10px] transition-all cursor-pointer shadow-xl shadow-primary/25 active:scale-95 group flex items-center justify-center gap-2 md:gap-3 border-none"
+                <a
+                    href="/user/tourism"
+                    onClick={(e) => {
+                        e.preventDefault();
+                        router.push("/user/tourism");
+                    }}
+                    className="w-full md:w-[400px] px-8 py-3.5 md:py-5 bg-primary hover:opacity-90 text-white rounded-[2rem] font-black uppercase tracking-widest text-[9px] md:text-[10px] transition-all cursor-pointer shadow-xl shadow-primary/25 active:scale-95 group flex items-center justify-center gap-2 md:gap-3 border-none no-underline"
                 >
                     <Compass className="w-3.5 h-3.5 md:w-4 md:h-4 group-hover:rotate-45 transition-transform" />
                     Explore Entire Gallery
-                </div>
+                </a>
             </div>
+
+            <script dangerouslySetInnerHTML={{ __html: inlineGalleryScript }} />
         </section>
     );
 }
 
 interface GalleryCardProps {
+    idx: number;
     spot: TourismSpot;
     isActive: boolean;
     activeIndex: number;
@@ -109,8 +206,7 @@ interface GalleryCardProps {
     onClick: () => void;
 }
 
-function GalleryCard({ spot, isActive, activeIndex, isMobile, onClick }: GalleryCardProps) {
-    const [isImageLoading, setIsImageLoading] = React.useState(true);
+function GalleryCard({ idx, spot, isActive, activeIndex, isMobile, onClick }: GalleryCardProps) {
     const [hasError, setHasError] = React.useState(false);
 
     const activeImageUrl = hasError ? lguConfig.assets.contentPlaceholder : (spot.imageUrl || lguConfig.assets.contentPlaceholder);
@@ -122,23 +218,17 @@ function GalleryCard({ spot, isActive, activeIndex, isMobile, onClick }: Gallery
 
     const content = (
         <>
-            <div className={`absolute inset-0 z-10 flex items-center justify-center bg-slate-100 dark:bg-slate-800 transition-opacity duration-700 ${isImageLoading ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                <Loader2 className="w-6 h-6 text-slate-400 animate-spin" />
-            </div>
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
                 src={activeImageUrl}
                 alt={spot.name}
-                fill
                 loading="lazy"
-                onLoad={() => setIsImageLoading(false)}
                 onError={() => {
-                    setIsImageLoading(false);
                     setHasError(true);
                 }}
                 className={cn(
-                    "object-cover transition-all duration-1000",
-                    isActive ? "scale-105" : "scale-110",
-                    isImageLoading ? 'opacity-0 blur-sm scale-110' : 'opacity-100 blur-0'
+                    "absolute inset-0 w-full h-full object-cover transition-all duration-1000",
+                    isActive ? "scale-105" : "scale-110"
                 )}
             />
 
@@ -179,26 +269,13 @@ function GalleryCard({ spot, isActive, activeIndex, isMobile, onClick }: Gallery
                     )}
                 </div>
 
-                {isMobile ? (
-                    isActive && (
-                        <p className="text-slate-200 text-xs lg:text-sm font-medium leading-relaxed max-w-2xl italic line-clamp-2 md:line-clamp-none break-words">
-                            {spot.description}
-                        </p>
-                    )
-                ) : (
-                    <AnimatePresence>
-                        {isActive && (
-                            <motion.p
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: "auto" }}
-                                exit={{ opacity: 0, height: 0 }}
-                                className="text-slate-200 text-xs lg:text-sm font-medium leading-relaxed max-w-2xl italic line-clamp-2 md:line-clamp-none"
-                            >
-                                {spot.description}
-                            </motion.p>
-                        )}
-                    </AnimatePresence>
-                )}
+                <p
+                    data-gallery-desc="true"
+                    style={{ display: isActive ? "block" : "none" }}
+                    className="text-slate-200 text-xs lg:text-sm font-medium leading-relaxed max-w-2xl italic line-clamp-2 md:line-clamp-none break-words"
+                >
+                    {spot.description}
+                </p>
             </div>
 
             {/* Active Progress Bar */}
@@ -217,6 +294,7 @@ function GalleryCard({ spot, isActive, activeIndex, isMobile, onClick }: Gallery
     if (isMobile) {
         return (
             <div
+                data-gallery-card={idx}
                 onClick={onClick}
                 className={cardClasses}
                 style={{ filter: isActive ? "grayscale(0)" : "grayscale(0.4)" }}
@@ -229,6 +307,7 @@ function GalleryCard({ spot, isActive, activeIndex, isMobile, onClick }: Gallery
     return (
         <motion.div
             layout
+            data-gallery-card={idx}
             onClick={onClick}
             initial={false}
             animate={{

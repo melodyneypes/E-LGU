@@ -64,9 +64,9 @@ export function PastMayorsExhibit({ mayors, brandWord1 = "E-", brandWord2 = "LGU
     // Framer Motion Variants for directional sliding
     const slideVariants = {
         enter: (direction: number) => ({
-            x: direction > 0 ? 100 : -100,
-            opacity: 0,
-            scale: 0.95
+            x: direction > 0 ? 40 : direction < 0 ? -40 : 0,
+            opacity: 1,
+            scale: 1
         }),
         center: {
             zIndex: 1,
@@ -76,19 +76,19 @@ export function PastMayorsExhibit({ mayors, brandWord1 = "E-", brandWord2 = "LGU
         },
         exit: (direction: number) => ({
             zIndex: 0,
-            x: direction < 0 ? 100 : -100,
+            x: direction < 0 ? 40 : -40,
             opacity: 0,
-            scale: 0.95
+            scale: 0.98
         })
     };
 
      
     const textStaggerVariants: any = {
-        hidden: { opacity: 0, y: 20 },
+        hidden: { opacity: 1, y: 0 },
         visible: (custom: number) => ({
             opacity: 1,
             y: 0,
-            transition: { delay: custom * 0.15, duration: 0.8, ease: "easeOut" }
+            transition: { delay: custom * 0.1, duration: 0.4, ease: "easeOut" }
         })
     };
 

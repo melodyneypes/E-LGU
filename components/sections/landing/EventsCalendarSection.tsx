@@ -156,7 +156,7 @@ export function EventsCalendarSection({ events }: EventsCalendarSectionProps) {
                                 selectedEvents.map((event, idx) => (
                                     <Link key={event.id} href={`/user/events/${event.id}`} className="block snap-start mb-2 last:mb-0">
                                         <motion.div
-                                            initial={{ opacity: 0, y: 20 }}
+                                            initial={false}
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0, scale: 0.95 }}
                                             transition={{ delay: idx * 0.1 }}
@@ -193,7 +193,7 @@ export function EventsCalendarSection({ events }: EventsCalendarSectionProps) {
                                 ))
                             ) : (
                                 <motion.div
-                                    initial={{ opacity: 0 }}
+                                    initial={false}
                                     animate={{ opacity: 1 }}
                                     className="h-full flex flex-col items-center justify-center p-8 md:p-12 text-center border-2 border-dashed border-slate-200 dark:border-white/10 rounded-3xl md:rounded-[3rem]"
                                 >

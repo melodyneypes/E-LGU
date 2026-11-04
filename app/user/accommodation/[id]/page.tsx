@@ -10,12 +10,14 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 import { Button } from "@/components/ui/button";
 import { ContactButtons } from "./ContactButtons";
 import { ReviewSection } from "./ReviewSection";
+import { FALLBACK_ACCOMMODATION } from "@/lib/landing-fallbacks";
 
 export default async function AccommodationDetailPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
     const session = await getServerSession(authOptions);
 
-    const item = await prisma.accommodation.findUnique({
+    const item = (await prisma.accommodation.findUnique({ where: { id } }).catch(() => null)) || (FALLBACK_ACCOMMODATION.find(a => a.id === id) as any);
+    if (false) ({
         where: { id }
     });
 
@@ -23,7 +25,8 @@ export default async function AccommodationDetailPage({ params }: { params: Prom
         notFound();
     }
 
-    const reviews = await prisma.review.findMany({
+    const reviews = await prisma.review.findMany({ where: { accommodationId: id }, include: { user: { select: { name: true, email: true } } }, orderBy: { createdAt: "desc" } }).catch(() => []);
+    if (false) ({
         where: { accommodationId: id },
         include: {
             user: {

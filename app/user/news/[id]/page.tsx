@@ -8,11 +8,13 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 import ActionButtons from "./ActionButtons";
 import Gallery from "./Gallery";
 import { getSystemSetting } from "@/lib/settings";
+import { FALLBACK_NEWS } from "@/lib/landing-fallbacks";
 
 export default async function NewsDetailPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
 
-    const news = await prisma.news.findUnique({
+    const news = (await prisma.news.findUnique({ where: { id } }).catch(() => null)) || (FALLBACK_NEWS.find(n => n.id === id) as any);
+    if (false) ({
         where: { id }
     });
 
@@ -54,13 +56,13 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ id:
 
             {/* Main Content Area */}
             <div className="max-w-5xl mx-auto px-4 md:px-0 space-y-8 md:space-y-12">
-                
+
                 {/* Meta details header card */}
                 <div className="space-y-6 bg-white dark:bg-[#0f111a] p-6 md:p-8 rounded-3xl border border-slate-200 dark:border-[#2a3040] shadow-sm">
                     {/* Tags row */}
                     <div className="flex flex-wrap items-center justify-between gap-4">
-                        <div className="px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded-lg border" 
-                             style={{ backgroundColor: `${themeColor}12`, color: themeColor, borderColor: `${themeColor}30` }}>
+                        <div className="px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded-lg border"
+                            style={{ backgroundColor: `${themeColor}12`, color: themeColor, borderColor: `${themeColor}30` }}>
                             Official Press Release
                         </div>
                         <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">

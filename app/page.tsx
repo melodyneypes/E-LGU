@@ -1,37 +1,23 @@
 import * as React from "react";
-import nextDynamic from "next/dynamic";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { HashScrollHandler } from "@/components/shared/HashScrollHandler";
-import { ClientOnly } from "@/components/shared/ClientOnly";
 import { cn } from "@/lib/utils";
-import { HeroSkeleton } from "@/components/sections/landing/skeletons/HeroSkeleton";
-import { GovernmentSkeleton } from "@/components/sections/landing/skeletons/GovernmentSkeleton";
-import { DiningLodgingSkeleton } from "@/components/sections/landing/skeletons/DiningLodgingSkeleton";
-import { PlacesToVisitSkeleton } from "@/components/sections/landing/skeletons/PlacesToVisitSkeleton";
 
-import { EventsCalendarSkeleton } from "@/components/sections/landing/skeletons/EventsCalendarSkeleton";
-import { AnnouncementsNewsSkeleton } from "@/components/sections/landing/skeletons/AnnouncementsNewsSkeleton";
-import { JobBoardSkeleton } from "@/components/sections/landing/skeletons/JobBoardSkeleton";
-import { LGUProjectsSkeleton } from "@/components/sections/landing/skeletons/LGUProjectsSkeleton";
-import { ServicesSkeleton } from "@/components/sections/landing/skeletons/ServicesSkeleton";
-import { EmergencyReportSkeleton } from "@/components/sections/landing/skeletons/EmergencyReportSkeleton";
-import { ParishCornerSkeleton } from "@/components/sections/landing/skeletons/ParishCornerSkeleton";
-
-const Hero = nextDynamic(() => import("@/components/sections/landing/Hero").then(m => m.Hero), { loading: () => <HeroSkeleton /> });
-const DiningLodging = nextDynamic(() => import("@/components/sections/landing/DiningLodging").then(m => m.DiningLodging), { loading: () => <DiningLodgingSkeleton /> });
-const PlacesToVisit = nextDynamic(() => import("@/components/sections/landing/PlacesToVisit").then(m => m.PlacesToVisit), { loading: () => <PlacesToVisitSkeleton /> });
-const EventsCalendarSection = nextDynamic(() => import("@/components/sections/landing/EventsCalendarSection").then(m => m.EventsCalendarSection), { loading: () => <EventsCalendarSkeleton /> });
-const AnnouncementsNews = nextDynamic(() => import("@/components/sections/landing/AnnouncementsNews").then(m => m.AnnouncementsNews), { loading: () => <AnnouncementsNewsSkeleton /> });
-const JobBoard = nextDynamic(() => import("@/components/sections/landing/JobBoard").then(m => m.JobBoard), { loading: () => <JobBoardSkeleton /> });
-const LGUProjects = nextDynamic(() => import("@/components/sections/landing/LGUProjects").then(m => m.LGUProjects), { loading: () => <LGUProjectsSkeleton /> });
-const Government = nextDynamic(() => import("@/components/sections/landing/Government").then(m => m.Government), { loading: () => <GovernmentSkeleton /> });
-const Services = nextDynamic(() => import("@/components/sections/landing/Services").then(m => m.Services), { loading: () => <ServicesSkeleton /> });
-const EmergencyReport = nextDynamic(() => import("@/components/sections/landing/EmergencyReport").then(m => m.EmergencyReport), { loading: () => <EmergencyReportSkeleton /> });
-const ParishCorner = nextDynamic(() => import("../components/sections/landing/ParishCorner"), { loading: () => <ParishCornerSkeleton /> });
-const AppDownloadSection = nextDynamic(() => import("@/components/sections/landing/AppDownloadSection").then(m => m.AppDownloadSection));
-const CivicSafetyHub = nextDynamic(() => import("@/components/sections/landing/CivicSafetyHub").then(m => m.CivicSafetyHub));
-const OrdinancesSection = nextDynamic(() => import("@/components/sections/landing/OrdinancesSection").then(m => m.OrdinancesSection));
+import { Hero } from "@/components/sections/landing/Hero";
+import { DiningLodging } from "@/components/sections/landing/DiningLodging";
+import { PlacesToVisit } from "@/components/sections/landing/PlacesToVisit";
+import { EventsCalendarSection } from "@/components/sections/landing/EventsCalendarSection";
+import { AnnouncementsNews } from "@/components/sections/landing/AnnouncementsNews";
+import { JobBoard } from "@/components/sections/landing/JobBoard";
+import { LGUProjects } from "@/components/sections/landing/LGUProjects";
+import { Government } from "@/components/sections/landing/Government";
+import { Services } from "@/components/sections/landing/Services";
+import { EmergencyReport } from "@/components/sections/landing/EmergencyReport";
+import ParishCorner from "../components/sections/landing/ParishCorner";
+import { AppDownloadSection } from "@/components/sections/landing/AppDownloadSection";
+import { CivicSafetyHub } from "@/components/sections/landing/CivicSafetyHub";
+import { OrdinancesSection } from "@/components/sections/landing/OrdinancesSection";
 import prisma from "@/lib/db/prisma";
 import { getMultipleSystemSettings } from "@/lib/settings";
 import { redirect } from "next/navigation";
@@ -40,9 +26,25 @@ import { authOptions } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { getAmbulanceSettings } from "@/app/user/services/rural-health-unit/actions";
 import lguConfig from "@/config/lgu.config.json";
-
-// import { ensureBusinessPermitTransactionTypes, ensureCivilRegistryTransactionTypes, ensureBuildingPermitTransactionTypes } from "@/app/admin/transactions/actions";
-
+import {
+    FALLBACK_HERO_SLIDES,
+    FALLBACK_DINING,
+    FALLBACK_ACCOMMODATION,
+    FALLBACK_TOURISM_SPOTS,
+    FALLBACK_ANNOUNCEMENTS,
+    FALLBACK_NEWS,
+    FALLBACK_PROJECTS,
+    FALLBACK_EVENTS,
+    FALLBACK_LEGISLATIVE_DOCS,
+    FALLBACK_JOBS,
+    FALLBACK_OFFICIALS,
+    FALLBACK_SERVICES,
+    FALLBACK_CHURCH_INFO,
+    FALLBACK_CHURCH_SCHEDULES,
+    FALLBACK_CHURCH_COLLECTIONS,
+    FALLBACK_HOTLINES,
+    mergeByKey,
+} from "@/lib/landing-fallbacks";
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -56,18 +58,13 @@ export default async function Home({
     const selectedBarangay = typeof barangay === "string" ? barangay : "All";
     const isFiltered = selectedBarangay !== "All";
 
-    // Ensure all service types are seeded in the database
-    // await ensureBusinessPermitTransactionTypes();
-    // await ensureCivilRegistryTransactionTypes();
-    // await ensureBuildingPermitTransactionTypes();
-
     // Validate barangay: if a specific barangay is requested, check if it exists in the database
     if (isFiltered) {
         const exists = await prisma.barangayInfo.findUnique({
             where: { name: selectedBarangay },
             select: { id: true }
-        });
-        if (!exists) {
+        }).catch(() => null);
+        if (!exists && !lguConfig.geography.sampleBarangays.includes(selectedBarangay)) {
             redirect("/");
         }
     }
@@ -88,9 +85,6 @@ export default async function Home({
             redirect("/admin/dashboard");
         }
     }
-
-
-
 
     const settings = await getMultipleSystemSettings([
         "maintenance_mode",
@@ -165,25 +159,25 @@ export default async function Home({
     };
 
     const [
-        slides,
-        tourismSpots,
-        dining,
-        lodging,
+        rawSlides,
+        rawTourismSpots,
+        rawDining,
+        rawLodging,
         rawAnnouncements,
         rawHealthAnnouncements,
-        events,
-        news,
-        projects,
-        jobs,
-        officials,
-        hotlines,
+        rawEvents,
+        rawNews,
+        rawProjects,
+        rawJobs,
+        rawOfficials,
+        rawHotlines,
         ambulanceRes,
-        churchInfo,
-        churchSchedules,
-        latestCollection,
+        rawChurchInfo,
+        rawChurchSchedules,
+        rawLatestCollection,
         barangayList,
         transactionTypes,
-        legislativeDocs
+        rawLegislativeDocs
     ] = await Promise.all([
         prisma.heroSlide.findMany({
             where: {
@@ -191,14 +185,14 @@ export default async function Home({
                 ...(isFiltered ? { barangay: selectedBarangay } : { OR: [{ barangay: null }, { barangay: "" }] })
             } as any,
             orderBy: { order: 'asc' }
-        }),
+        }).catch(() => []),
         prisma.tourismSpot.findMany({
             where: {
                 isPublished: true,
                 ...(isFiltered ? { barangay: selectedBarangay } : {})
             } as any,
             take: 5
-        }),
+        }).catch(() => []),
         prisma.dining.findMany({
             where: {
                 isPublished: true,
@@ -212,7 +206,7 @@ export default async function Home({
                 }
             },
             take: 4
-        }),
+        }).catch(() => []),
         prisma.accommodation.findMany({
             where: {
                 isPublished: true,
@@ -226,7 +220,7 @@ export default async function Home({
                 }
             },
             take: 4
-        }),
+        }).catch(() => []),
         (prisma as any).announcement.findMany({
             where: {
                 isActive: true,
@@ -239,7 +233,7 @@ export default async function Home({
                 { createdAt: 'desc' }
             ],
             take: 10
-        }),
+        }).catch(() => []),
         (prisma as any).announcement.findMany({
             where: {
                 isActive: true,
@@ -252,14 +246,14 @@ export default async function Home({
                 { createdAt: 'desc' }
             ],
             take: 10
-        }),
+        }).catch(() => []),
         prisma.event.findMany({
             where: {
                 isPublished: true,
                 ...(isFiltered ? { barangay: selectedBarangay } : {})
             } as any,
             orderBy: { startDate: 'asc' }
-        }),
+        }).catch(() => []),
         prisma.news.findMany({
             where: {
                 isPublished: true,
@@ -267,7 +261,7 @@ export default async function Home({
             } as any,
             orderBy: { publishDate: 'desc' },
             take: 4
-        }),
+        }).catch(() => []),
         prisma.project.findMany({
             where: {
                 isPublished: true,
@@ -275,7 +269,7 @@ export default async function Home({
             } as any,
             orderBy: { createdAt: 'desc' },
             take: 3
-        }),
+        }).catch(() => []),
         (prisma as any).job.findMany({
             where: {
                 isActive: true,
@@ -286,7 +280,7 @@ export default async function Home({
                 { createdAt: 'desc' }
             ],
             take: 3
-        }),
+        }).catch(() => []),
         prisma.official.findMany({
             where: {
                 isActive: true,
@@ -296,18 +290,18 @@ export default async function Home({
                 { order: "asc" },
                 { createdAt: "asc" }
             ]
-        }),
+        }).catch(() => []),
         prisma.hotline.findMany({
             where: { isActive: true },
             orderBy: { order: "asc" }
-        }),
-        getAmbulanceSettings(),
+        }).catch(() => []),
+        getAmbulanceSettings().catch(() => ({ success: false, fleet: [], hotlines: [] })),
         (prisma as any).churchInfo.findFirst({
             where: {
                 ...(isFiltered ? { barangay: selectedBarangay } : { OR: [{ barangay: null }, { barangay: "" }] })
             } as any,
             include: { schedules: true }
-        }),
+        }).catch(() => null),
         (prisma as any).churchSchedule.findMany({
             where: {
                 churchInfo: {
@@ -315,7 +309,7 @@ export default async function Home({
                 }
             } as any,
             orderBy: [{ day: "asc" }, { time: "asc" }]
-        }),
+        }).catch(() => []),
         (prisma as any).churchCollection.findMany({
             where: {
                 churchInfo: {
@@ -324,25 +318,40 @@ export default async function Home({
             } as any,
             orderBy: { date: "desc" },
             take: 4
-        }),
+        }).catch(() => []),
         (prisma as any).barangayInfo.findMany({
             select: { name: true },
             orderBy: { name: 'asc' }
-        }),
+        }).catch(() => []),
         prisma.transactionType.findMany({
             where: {
                 isActive: true,
                 level: isFiltered ? 2 : 1
             },
             orderBy: { name: "asc" }
-        }),
+        }).catch(() => []),
         ((prisma as any).legislativeDocument ? (prisma as any).legislativeDocument.findMany({
             where: {
                 ...(isFiltered ? { barangay: selectedBarangay } : {})
             } as any,
             orderBy: { dateApproved: 'desc' }
-        }) : Promise.resolve([]))
+        }).catch(() => []) : Promise.resolve([]))
     ]);
+
+    const slides = rawSlides.length > 0 ? rawSlides : FALLBACK_HERO_SLIDES;
+    const tourismSpots = mergeByKey(rawTourismSpots as any[], FALLBACK_TOURISM_SPOTS, "name", 5) as any[];
+    const dining = mergeByKey(rawDining as any[], FALLBACK_DINING, "name", 4) as any[];
+    const lodging = mergeByKey(rawLodging as any[], FALLBACK_ACCOMMODATION, "name", 4) as any[];
+    const events = rawEvents.length > 0 ? rawEvents : FALLBACK_EVENTS;
+    const news = mergeByKey(rawNews as any[], FALLBACK_NEWS, "title", 3) as any[];
+    const projects = mergeByKey(rawProjects as any[], FALLBACK_PROJECTS, "title", 3) as any[];
+    const jobs = mergeByKey(rawJobs as any[], FALLBACK_JOBS, "title", 3) as any[];
+    const officials = (!isFiltered && rawOfficials.length === 0) ? (FALLBACK_OFFICIALS as any[]) : rawOfficials;
+    const hotlines = rawHotlines.length > 0 ? rawHotlines : (FALLBACK_HOTLINES as any[]);
+    const churchInfo = rawChurchInfo || FALLBACK_CHURCH_INFO;
+    const churchSchedules = rawChurchSchedules.length > 0 ? rawChurchSchedules : FALLBACK_CHURCH_SCHEDULES;
+    const latestCollection = rawLatestCollection.length > 0 ? rawLatestCollection : FALLBACK_CHURCH_COLLECTIONS;
+    const legislativeDocs = mergeByKey(rawLegislativeDocs as any[], FALLBACK_LEGISLATIVE_DOCS, "referenceNumber") as any[];
 
     const allAnnouncementsRaw = [...rawAnnouncements, ...rawHealthAnnouncements];
     const allIds = allAnnouncementsRaw.map((a: any) => a.id).filter(Boolean);
@@ -377,11 +386,14 @@ export default async function Home({
         return true;
     };
 
-    const announcements = enrichedAnnouncements.filter(isPubliclyApproved).slice(0, 3);
+    const approvedAnnouncements = enrichedAnnouncements.filter(isPubliclyApproved);
+    const announcements = mergeByKey(approvedAnnouncements, FALLBACK_ANNOUNCEMENTS as any[], "title", 3);
     const healthAnnouncements = enrichedHealthAnnouncements.filter(isPubliclyApproved).slice(0, 5);
     const initialFleet = ambulanceRes && ambulanceRes.fleet ? ambulanceRes.fleet : [];
     const initialDispatchHotlines = ambulanceRes && ambulanceRes.hotlines ? ambulanceRes.hotlines : [];
-    const barangays = (barangayList || []).map((b: any) => b.name);
+    const barangays = (barangayList && barangayList.length > 0)
+        ? barangayList.map((b: any) => b.name)
+        : lguConfig.geography.sampleBarangays;
 
     const services: any[] = [];
 
@@ -457,25 +469,36 @@ export default async function Home({
         });
     }
 
+    if (services.length === 0) {
+        services.push(...FALLBACK_SERVICES);
+    }
+
     // Sort services alphabetically to match original layout
     services.sort((a, b) => a.name.localeCompare(b.name));
 
-    // Merge and shuffle discovery items
+    // Merge and interleave discovery items matching the original 8-card layout
+    const diningItems = dining.map((d: any) => ({
+        ...d,
+        itemType: "kainan" as const,
+        cuisineType: d.cuisineType || undefined
+    }));
+    const lodgingItems = lodging.map((l: any) => ({
+        ...l,
+        itemType: "tuluyan" as const,
+        type: l.type || undefined
+    }));
     const discoveryItems = [
-
-        ...dining.map((d: any) => ({
-            ...d,
-            itemType: "kainan" as const,
-            cuisineType: d.cuisineType || undefined
-        })),
-
-        ...lodging.map((l: any) => ({
-            ...l,
-            itemType: "tuluyan" as const,
-            type: l.type || undefined
-        }))
-        // eslint-disable-next-line react-hooks/purity
-    ].sort(() => Math.random() - 0.5);
+        diningItems[0],
+        diningItems[1],
+        lodgingItems[0],
+        diningItems[2],
+        lodgingItems[1],
+        lodgingItems[2],
+        diningItems[3],
+        lodgingItems[3],
+        ...diningItems.slice(4),
+        ...lodgingItems.slice(4),
+    ].filter(Boolean);
 
     return (
         <main
@@ -502,105 +525,77 @@ export default async function Home({
                 </div>
             )}
 
-            <ClientOnly fallback={<HeroSkeleton />}>
-                <Hero slides={slides} themeColor={themeColor} isMaintenanceActive={maintenance} />
-            </ClientOnly>
+            <Hero slides={slides} themeColor={themeColor} isMaintenanceActive={maintenance} />
 
-            <ClientOnly>
-                <CivicSafetyHub themeColor={themeColor} />
-            </ClientOnly>
+            <CivicSafetyHub themeColor={themeColor} />
 
             {showAppDownload && (
-                <ClientOnly>
-                    <AppDownloadSection
-                        themeColor={themeColor}
-                        googlePlayUrl={googlePlayUrl}
-                        appStoreUrl={appStoreUrl}
-                        apkDownloadUrl={apkDownloadUrl}
-                        isLoggedIn={!!session}
-                    />
-                </ClientOnly>
+                <AppDownloadSection
+                    themeColor={themeColor}
+                    googlePlayUrl={googlePlayUrl}
+                    appStoreUrl={appStoreUrl}
+                    apkDownloadUrl={apkDownloadUrl}
+                    isLoggedIn={!!session}
+                />
             )}
 
             <div className="space-y-4 pb-6 md:pb-0">
                 {showDiningLodging && (
-                    <ClientOnly fallback={<DiningLodgingSkeleton />}>
-                        <DiningLodging items={discoveryItems} />
-                    </ClientOnly>
+                    <DiningLodging items={discoveryItems} />
                 )}
                 {showPlacesToVisit && (
-                    <ClientOnly fallback={<PlacesToVisitSkeleton />}>
-                        <PlacesToVisit spots={tourismSpots} />
-                    </ClientOnly>
+                    <PlacesToVisit spots={tourismSpots} />
                 )}
 
                 {/* Major Updates: Events with Calendar */}
                 {showEvents && (
-                    <ClientOnly fallback={<EventsCalendarSkeleton />}>
-                        <EventsCalendarSection events={events} />
-                    </ClientOnly>
+                    <EventsCalendarSection events={events} />
                 )}
 
                 {/* Announcements & News Section */}
                 {showAnnouncements && (
-                    <ClientOnly fallback={<AnnouncementsNewsSkeleton />}>
-                        <AnnouncementsNews 
-                            announcements={announcements} 
-                            healthAnnouncements={healthAnnouncements} 
-                            news={news} 
-                            themeColor={themeColor} 
-                        />
-                    </ClientOnly>
+                    <AnnouncementsNews 
+                        announcements={announcements} 
+                        healthAnnouncements={healthAnnouncements} 
+                        news={news} 
+                        themeColor={themeColor} 
+                    />
                 )}
 
-                <ClientOnly>
-                    <OrdinancesSection documents={legislativeDocs as any[]} themeColor={themeColor} />
-                </ClientOnly>
+                <OrdinancesSection documents={legislativeDocs as any[]} themeColor={themeColor} />
 
                 {/* Infrastructure Projects Section */}
                 {showLGUProjects && (
-                    <ClientOnly fallback={<LGUProjectsSkeleton />}>
-                        <LGUProjects projects={projects} />
-                    </ClientOnly>
+                    <LGUProjects projects={projects} />
                 )}
 
                 {showJobs && (
-                    <ClientOnly fallback={<JobBoardSkeleton />}>
-                        <JobBoard jobs={jobs} isMaintenanceActive={maintenance} />
-                    </ClientOnly>
+                    <JobBoard jobs={jobs} isMaintenanceActive={maintenance} />
                 )}
                 {showGovernment && (
-                    <ClientOnly fallback={<GovernmentSkeleton />}>
-                        <Government officials={officials} barangay={selectedBarangay} />
-                    </ClientOnly>
+                    <Government officials={officials} barangay={selectedBarangay} />
                 )}
                 {showServices && (
-                    <ClientOnly fallback={<ServicesSkeleton />}>
-                        <Services services={services} themeColor={themeColor} isMaintenanceActive={maintenance} />
-                    </ClientOnly>
+                    <Services services={services} themeColor={themeColor} isMaintenanceActive={maintenance} />
                 )}
             </div>
 
             {showChurch && (
-                <ClientOnly fallback={<ParishCornerSkeleton />}>
-                    <ParishCorner
-                        info={churchInfo}
-                        schedules={churchSchedules}
-                        collections={latestCollection}
-                    />
-                </ClientOnly>
+                <ParishCorner
+                    info={churchInfo}
+                    schedules={churchSchedules}
+                    collections={latestCollection}
+                />
             )}
             {showEmergency && (
-                <ClientOnly fallback={<EmergencyReportSkeleton />}>
-                    <EmergencyReport 
-                        initialHotlines={hotlines} 
-                        initialFleet={initialFleet}
-                        initialDispatchHotlines={initialDispatchHotlines}
-                        showMap={showMap} 
-                        isMaintenanceActive={maintenance} 
-                        themeColor={themeColor}
-                    />
-                </ClientOnly>
+                <EmergencyReport 
+                    initialHotlines={hotlines} 
+                    initialFleet={initialFleet}
+                    initialDispatchHotlines={initialDispatchHotlines}
+                    showMap={showMap} 
+                    isMaintenanceActive={maintenance} 
+                    themeColor={themeColor}
+                />
             )}
             <Footer
                 logoUrl={logoUrl}

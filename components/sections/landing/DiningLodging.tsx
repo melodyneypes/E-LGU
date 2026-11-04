@@ -26,7 +26,7 @@ interface DiningLodgingProps {
 }
 
 export function DiningLodging({ items }: DiningLodgingProps) {
-    const [isMobile, setIsMobile] = React.useState(() => typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+    const [isMobile, setIsMobile] = React.useState(false);
 
     React.useEffect(() => {
         const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -72,11 +72,11 @@ export function DiningLodging({ items }: DiningLodgingProps) {
                 </div>
             ) : (
                 <motion.div 
-                    initial="hidden"
+                    initial={false}
                     whileInView="visible"
                     viewport={{ once: true, margin: "100px" }}
                     variants={{
-                        hidden: { opacity: 0, y: 20 },
+                        hidden: { opacity: 1, y: 0 },
                         visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
                     }}
                     className="grid md:grid-cols-2 lg:grid-cols-4 md:gap-8 md:mt-10 lg:mt-12"
@@ -91,7 +91,6 @@ export function DiningLodging({ items }: DiningLodgingProps) {
 }
 
 function DiningCard({ item }: { item: CombinedItem }) {
-    const [isImageLoading, setIsImageLoading] = React.useState(true);
     const [hasError, setHasError] = React.useState(false);
     
     const isDining = item.itemType === "kainan";
@@ -108,21 +107,15 @@ function DiningCard({ item }: { item: CombinedItem }) {
                     <div className="relative aspect-[4/3] rounded-2xl md:rounded-[2rem] overflow-hidden shadow-sm md:shadow-xl ring-1 ring-slate-200 dark:ring-white/5 transition-transform duration-500 group-hover:scale-[1.02] group-hover:ring-primary/40 bg-slate-100 dark:bg-slate-900">
                         {activeImageUrl ? (
                             <>
-                                <div className={`absolute inset-0 z-10 flex items-center justify-center bg-slate-100 dark:bg-slate-800 transition-opacity duration-700 ${isImageLoading ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                                    <Loader2 className="w-6 h-6 text-slate-400 animate-spin" />
-                                </div>
-                                <Image
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
                                     src={activeImageUrl}
                                     alt={item.name}
-                                    fill
-                                    sizes="(max-width: 768px) 50vw, 300px"
                                     loading="lazy"
-                                    onLoad={() => setIsImageLoading(false)}
                                     onError={() => {
-                                        setIsImageLoading(false);
                                         setHasError(true);
                                     }}
-                                    className={`object-cover transition-all duration-700 group-hover:scale-110 ${isImageLoading ? 'opacity-0 scale-105 blur-sm' : 'opacity-100 scale-100 blur-0'}`}
+                                    className="absolute inset-0 w-full h-full object-cover transition-all duration-700 group-hover:scale-110"
                                 />
                             </>
                         ) : (

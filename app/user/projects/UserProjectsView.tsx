@@ -34,7 +34,7 @@ export function UserProjectsView({ initialProjects = [] }: { initialProjects: an
             const matchesSearch = project.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
                                  project.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
                                  project.location.toLowerCase().includes(searchQuery.toLowerCase());
-            const matchesStatus = selectedStatus === "All" || project.status === selectedStatus;
+            const matchesStatus = selectedStatus === "All" || project.status?.toLowerCase() === selectedStatus.toLowerCase();
             return matchesSearch && matchesStatus;
         });
     }, [initialProjects, searchQuery, selectedStatus]);
@@ -133,7 +133,7 @@ export function UserProjectsView({ initialProjects = [] }: { initialProjects: an
                                     <div className="absolute top-2 left-2 md:top-6 md:left-6">
                                         <span className={cn(
                                             "px-2 py-1 md:px-4 md:py-1.5 rounded-lg md:rounded-full text-[7px] md:text-[8px] font-black uppercase tracking-widest backdrop-blur-sm border shadow-lg",
-                                            project.status === "Completed" 
+                                            project.status?.toUpperCase() === "COMPLETED" 
                                                 ? "bg-emerald-500/90 text-white border-emerald-400/30"
                                                 : "bg-primary/90 text-white border-white/20"
                                         )}>

@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import * as React from "react";
 import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
 import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
 
@@ -25,15 +26,22 @@ export default function UserLayoutClient({
     const { status } = useSession();
     const pathname = usePathname();
 
-    const isPublicPath = 
+    const isPublicPath =
         pathname.startsWith("/user/dining") ||
         pathname.startsWith("/user/accommodation") ||
         pathname.startsWith("/user/tourism") ||
         pathname.startsWith("/user/news") ||
+        pathname.startsWith("/user/announcements") ||
         pathname.startsWith("/user/events") ||
         pathname.startsWith("/user/projects") ||
         pathname.startsWith("/user/officials") ||
-        pathname.startsWith("/user/hotlines");
+        pathname.startsWith("/user/hotlines") ||
+        pathname.startsWith("/user/church") ||
+        pathname.startsWith("/user/disasters") ||
+        pathname.startsWith("/user/ordinances") ||
+        pathname.startsWith("/user/updates") ||
+        pathname.startsWith("/user/citizens-charter") ||
+        pathname.startsWith("/user/jobs");
 
     React.useEffect(() => {
         setMounted(true);
@@ -44,27 +52,6 @@ export default function UserLayoutClient({
             window.location.href = "/auth/login";
         }
     }, [status, isPublicPath, mounted]);
-
-    if (!mounted) {
-        return (
-            <div
-                className="min-h-screen bg-slate-50 dark:bg-[#06080a] text-slate-900 dark:text-slate-200 font-sans transition-colors duration-500 flex flex-col selection:bg-primary/30"
-                style={{ "--primary-theme": themeColor } as React.CSSProperties}
-            >
-                <Navbar
-                    logoUrl={logoUrl}
-                    brandWord1={brandWord1}
-                    brandWord2={brandWord2}
-                    themeColor={themeColor}
-                />
-                <main className="flex-1 pt-20 sm:pt-24 md:pt-28 pb-20">
-                    <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-                        {children}
-                    </div>
-                </main>
-            </div>
-        );
-    }
 
     return (
         <div
@@ -78,18 +65,19 @@ export default function UserLayoutClient({
                 themeColor={themeColor}
             />
 
-            <main className="flex-1 pt-20 sm:pt-24 md:pt-28 pb-20">
+            <main className="flex-1 pt-24 sm:pt-28 md:pt-32 pb-20">
                 <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
                     <motion.div
-                        initial={{ opacity: 0, y: 10 }}
+                        initial={false}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5 }}
+                        transition={{ duration: 0.4 }}
                     >
                         {children}
                     </motion.div>
                 </div>
             </main>
+
+            <Footer themeColor={themeColor} />
         </div>
     );
 }
-

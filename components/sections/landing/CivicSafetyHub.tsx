@@ -16,7 +16,7 @@ interface CivicSafetyHubProps {
 }
 
 export function CivicSafetyHub({ themeColor = "var(--primary-theme, #0038a8)" }: CivicSafetyHubProps) {
-    const [isMobile, setIsMobile] = React.useState(() => typeof window !== "undefined" ? window.innerWidth < 768 : false);
+    const [isMobile, setIsMobile] = React.useState(false);
 
     React.useEffect(() => {
         const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -146,7 +146,7 @@ export function CivicSafetyHub({ themeColor = "var(--primary-theme, #0038a8)" }:
                     ) : (
                         <motion.div
                             key={card.id}
-                            initial={{ opacity: 0, y: 20 }}
+                            initial={false}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ duration: 0.4, delay: idx * 0.1 }}

@@ -7,11 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { format } from "date-fns";
 import { EventContactButton } from "./EventContactButton";
+import { FALLBACK_EVENTS } from "@/lib/landing-fallbacks";
 
 export default async function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
 
-    const item = await prisma.event.findUnique({
+    const item = (await prisma.event.findUnique({ where: { id } }).catch(() => null)) || (FALLBACK_EVENTS.find(e => e.id === id) as any);
+    if (false) ({
         where: { id }
     });
 

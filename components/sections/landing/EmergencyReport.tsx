@@ -84,7 +84,7 @@ export function EmergencyReport({
     const [dispatchHotlines, setDispatchHotlines] = React.useState<InitialDispatchHotline[]>(
         (initialDispatchHotlines.length > 0 ? initialDispatchHotlines : defaultDispatchHotlines).filter(h => (h as any).status !== "INACTIVE")
     );
-    const [isMobile, setIsMobile] = React.useState(() => typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+    const [isMobile, setIsMobile] = React.useState(false);
 
     React.useEffect(() => {
         const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -166,7 +166,7 @@ export function EmergencyReport({
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
                         {/* Static illustrative sample map */}
                         <motion.div
-                            initial={{ opacity: 0, x: -24 }}
+                            initial={false}
                             whileInView={{ opacity: 1, x: 0 }}
                             viewport={{ once: true }}
                         >
@@ -188,7 +188,7 @@ export function EmergencyReport({
                             </div>
                         ) : (
                             <motion.div 
-                                initial={{ opacity: 0, x: 24 }}
+                                initial={false}
                                 whileInView={{ opacity: 1, x: 0 }}
                                 viewport={{ once: true }}
                                 className="bg-slate-100 dark:bg-slate-900 rounded-[2rem] md:rounded-[2.5rem] border border-slate-200 dark:border-white/10 shadow-2xl overflow-hidden h-[350px] md:h-[500px] relative"
@@ -267,7 +267,7 @@ export function EmergencyReport({
                                                     hotlineCard
                                                 ) : (
                                                     <motion.div
-                                                        initial={{ opacity: 0, scale: 0.95 }}
+                                                        initial={false}
                                                         whileInView={{ opacity: 1, scale: 1 }}
                                                         transition={{ delay: idx * 0.1 }}
                                                     >
@@ -334,7 +334,7 @@ export function EmergencyReport({
                 ) : (
                     <motion.div
                         id="reports"
-                        initial={{ opacity: 0, x: 24 }}
+                        initial={false}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
                         className="relative scroll-mt-28"
