@@ -138,8 +138,7 @@ export default async function Home({
     const showEmergency = settings.get("section_emergency") !== "false";
     const showChurch = settings.get("section_church") !== "false";
     const showMap = settings.get("section_map") !== "false";
-    const showAppDownload = settings.get("section_app_download") !== "false" &&
-        [googlePlayUrl, appStoreUrl, apkDownloadUrl].some((url) => url && !url.includes("{{"));
+    const showAppDownload = settings.get("section_app_download") !== "false";
 
     const announcementSelect = {
         id: true,
