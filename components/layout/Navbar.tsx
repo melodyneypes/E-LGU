@@ -520,7 +520,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
 
     const handleThemeToggle = () => {
         const root = document.documentElement;
-        const currentlyDark = root.classList.contains("dark") || isDark;
+        const currentlyDark = root.classList.contains("dark");
         const nextTheme = currentlyDark ? "light" : "dark";
         if (nextTheme === "dark") {
             root.classList.add("dark");
@@ -597,25 +597,8 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
         syncNavbarBg();
         window.addEventListener("scroll", syncNavbarBg, { passive: true });
 
-        document.addEventListener("click", function(e) {
-            var btn = e.target && e.target.closest ? e.target.closest("[data-theme-toggle-btn]") : null;
-            if (!btn) return;
-            e.preventDefault();
-            var root = document.documentElement;
-            var nextDark = !root.classList.contains("dark");
-            if (nextDark) {
-                root.classList.add("dark");
-                root.classList.remove("light");
-                root.style.colorScheme = "dark";
-                try { localStorage.setItem("theme", "dark"); } catch (err) {}
-            } else {
-                root.classList.remove("dark");
-                root.classList.add("light");
-                root.style.colorScheme = "light";
-                try { localStorage.setItem("theme", "light"); } catch (err) {}
-            }
-            syncThemeIcons();
-        });
+        var observer = new MutationObserver(syncThemeIcons);
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     }
 
     if (document.readyState === "loading") {
