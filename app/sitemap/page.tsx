@@ -32,6 +32,10 @@ export default async function SitemapPage() {
             icon: Info,
             links: [
                 { name: "About Municipality", href: "/about/municipality", desc: "History, mission, vision, and elected officials" },
+                { name: "Explore by Barangay", href: "/about/barangays", desc: "Community profiles, leadership, and local updates" },
+                { name: "Transparency & Budget", href: "/user/transparency", desc: "Annual budget, sector allocations, and full disclosure reports" },
+                { name: "Bids & Awards (BAC)", href: "/user/bids-and-awards", desc: "Invitations to Bid (ITB), Notices of Award, and procurement registry" },
+                { name: "FOI Request & Tracker", href: "/user/foi", desc: "Freedom of Information request form and 15-working-day tracker" },
                 { name: "Municipality Social Feed", href: "/about/social-feed", desc: "Community updates and social media announcements" },
                 { name: "Facts and Figures", href: "/about/facts-and-figures", desc: "Demographics, economy, and municipal statistics" },
                 { name: "Resident Guide", href: "/about/resident-guide", desc: "Essential information for citizens and new residents" },
@@ -45,7 +49,8 @@ export default async function SitemapPage() {
                 { name: "Online Services Directory", href: "/user/services", desc: "Permits, clearances, and online certifications" },
                 { name: "Where to Stay", href: "/user/accommodation", desc: "Accredited hotels, inns, and local accommodations" },
                 { name: "Dining Hub", href: "/user/dining", desc: "Local restaurants, cafes, and culinary spots" },
-                { name: "Tourism & Gallery", href: "/#tourism", desc: "Featured destinations and cultural landmarks" },
+                { name: "Products & Festivals", href: "/user/products-and-festivals", desc: "Local showcase entries, crafts, and cultural events" },
+                { name: "Community Gallery", href: "/user/gallery", desc: "Published photos of events, projects, and destinations" },
             ],
         },
         {
@@ -56,6 +61,7 @@ export default async function SitemapPage() {
                 { name: "LGU Projects", href: "/user/projects", desc: "Infrastructure, ongoing works & civil projects" },
                 { name: "Church Information", href: "/user/church", desc: "Parish schedules, notices & community corner" },
                 { name: "Map Monitoring", href: "/map-monitoring", desc: "Interactive spatial map, CCTV & safety monitor" },
+                { name: "Weather Watch", href: "/user/weather-watch", desc: "Weather notices, official alerts, and preparedness links" },
                 { name: "News & Announcements", href: "/user/updates", desc: "Latest bulletins, announcements & news" },
                 { name: "Ordinances & Resolutions", href: "/user/ordinances", desc: "Official local laws, policies & SB resolutions" },
             ],

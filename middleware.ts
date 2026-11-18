@@ -50,7 +50,13 @@ export default withAuth(
       url.pathname.startsWith("/user/ordinances") ||
       url.pathname.startsWith("/user/updates") ||
       url.pathname.startsWith("/user/citizens-charter") ||
-      url.pathname.startsWith("/user/jobs");
+      url.pathname.startsWith("/user/transparency") ||
+      url.pathname.startsWith("/user/bids-and-awards") ||
+      url.pathname.startsWith("/user/foi") ||
+      url.pathname.startsWith("/user/jobs") ||
+      url.pathname.startsWith("/user/gallery") ||
+      url.pathname.startsWith("/user/products-and-festivals") ||
+      url.pathname.startsWith("/user/weather-watch");
 
     const isUserPath = url.pathname.startsWith("/user");
     const isAdminPath = url.pathname.startsWith("/admin");

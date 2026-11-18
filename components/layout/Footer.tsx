@@ -52,7 +52,10 @@ export function Footer(props: FooterProps) {
     const quickLinks = [
         { name: "About Us", href: "/about/municipality" },
         { name: "Sitemap", href: "/sitemap" },
-        { name: "Transparency Seal", href: "/about/facts-and-figures" },
+        { name: "Transparency Seal", href: "/user/transparency" },
+        { name: "Bids & Awards (BAC)", href: "/user/bids-and-awards" },
+        { name: "FOI Request (eFOI)", href: "/user/foi" },
+        { name: "Weather Watch", href: "/user/weather-watch" },
         { name: "Road Advisory", href: "/road-advisory/local" },
         { name: "POSO Portal", href: "/poso/portal" },
         { name: "Citizens Charter", href: "/user/citizens-charter" },
@@ -65,7 +68,9 @@ export function Footer(props: FooterProps) {
         { name: "Resident Guide", href: "/about/resident-guide" },
         { name: "Where to Stay", href: "/user/accommodation" },
         { name: "Dining Hub", href: "/user/dining" },
-        { name: "Gallery", href: "/#tourism" },
+        { name: "Explore by Barangay", href: "/about/barangays" },
+        { name: "Products & Festivals", href: "/user/products-and-festivals" },
+        { name: "Gallery", href: "/user/gallery" },
     ];
 
     const governmentLinks = [

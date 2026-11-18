@@ -193,7 +193,8 @@ export function AdminShell({
                 "/admin/church",
                 "/admin/about",
                 "/admin/officials",
-                "/admin/hotlines"
+                "/admin/hotlines",
+                "/admin/foi"
             ];
             if (!allowedPrefixes.some((prefix) => pathname.startsWith(prefix))) {
                 isRestricted = true;

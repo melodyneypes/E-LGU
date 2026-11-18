@@ -41,7 +41,13 @@ export default function UserLayoutClient({
         pathname.startsWith("/user/ordinances") ||
         pathname.startsWith("/user/updates") ||
         pathname.startsWith("/user/citizens-charter") ||
-        pathname.startsWith("/user/jobs");
+        pathname.startsWith("/user/transparency") ||
+        pathname.startsWith("/user/bids-and-awards") ||
+        pathname.startsWith("/user/foi") ||
+        pathname.startsWith("/user/jobs") ||
+        pathname.startsWith("/user/gallery") ||
+        pathname.startsWith("/user/products-and-festivals") ||
+        pathname.startsWith("/user/weather-watch");
 
     React.useEffect(() => {
         setMounted(true);

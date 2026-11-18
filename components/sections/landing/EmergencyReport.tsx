@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast } from "sonner";
-import { SampleMapPreview } from "@/components/maps/SimulatedSituationMap";
+import { BarangayDiscoveryMap } from "@/components/maps/BarangayDiscoveryMap";
 import { copyToClipboard as safeCopyToClipboard, cn } from "@/lib/utils";
 import { getAmbulanceSettings } from "@/app/user/services/rural-health-unit/actions";
 import lguConfig from "@/config/lgu.config.json";
@@ -147,66 +147,6 @@ export function EmergencyReport({
                 <div className="absolute bottom-0 left-0 w-[30%] h-[30%] bg-red-600/5 blur-[100px] rounded-full" />
                 <div className="absolute top-1/2 right-1/4 w-[25%] h-[25%] bg-primary/5 blur-[100px] rounded-full" />
             </div>
-
-            {/* Disaster Monitoring (Side by Side Maps) */}
-            {showMap && (
-                <div className="max-w-7xl mx-auto mb-16 md:mb-24 relative z-10">
-                    <div className="sticky md:static top-16 sm:top-20 md:top-auto z-40 md:z-auto pb-4 pt-6 -mx-6 px-6 md:mx-0 md:px-0 bg-slate-50/95 dark:bg-slate-950/95 md:bg-transparent backdrop-blur-xl md:backdrop-blur-none flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 border-b border-slate-200/50 dark:border-white/5 md:border-none shadow-sm md:shadow-none mb-6 md:mb-12">
-                        <div className="space-y-4">
-                            <div className="flex items-center gap-3">
-                                <CloudLightning className="w-8 h-8 text-blue-500 animate-pulse" />
-                                <h2 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase italic tracking-tighter text-slate-900 dark:text-white">Map Monitoring</h2>
-                            </div>
-                            <p className="text-slate-500 dark:text-slate-400 font-medium italic max-w-lg">
-                                Explore sample community locations and simulated response routes alongside the regional weather map.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-                        {/* Static illustrative sample map */}
-                        <motion.div
-                            initial={false}
-                            whileInView={{ opacity: 1, x: 0 }}
-                            viewport={{ once: true }}
-                        >
-                            <SampleMapPreview />
-                        </motion.div>
-
-                        {/* Live Weather / Typhoon Map */}
-                        {isMobile ? (
-                            <div className="bg-slate-100 dark:bg-slate-900 rounded-[2rem] md:rounded-[2.5rem] border border-slate-200 dark:border-white/10 shadow-2xl overflow-hidden h-[350px] md:h-[500px] relative">
-                                <iframe 
-                                    width="100%" 
-                                    height="100%" 
-                                    src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=km/h&zoom=5&overlay=wind&product=ecmwf&level=surface&lat=12.8797&lon=121.7740" 
-                                    frameBorder="0" 
-                                    title="Live Weather Map"
-                                    loading="lazy"
-                                    className="absolute inset-0"
-                                />
-                            </div>
-                        ) : (
-                            <motion.div 
-                                initial={false}
-                                whileInView={{ opacity: 1, x: 0 }}
-                                viewport={{ once: true }}
-                                className="bg-slate-100 dark:bg-slate-900 rounded-[2rem] md:rounded-[2.5rem] border border-slate-200 dark:border-white/10 shadow-2xl overflow-hidden h-[350px] md:h-[500px] relative"
-                            >
-                                <iframe 
-                                    width="100%" 
-                                    height="100%" 
-                                    src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=km/h&zoom=5&overlay=wind&product=ecmwf&level=surface&lat=12.8797&lon=121.7740" 
-                                    frameBorder="0" 
-                                    title="Live Weather Map"
-                                    loading="lazy"
-                                    className="absolute inset-0"
-                                />
-                            </motion.div>
-                        )}
-                    </div>
-                </div>
-            )}
 
             {/* Main Hotlines & Report Grid */}
             <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 relative z-10 items-start">
@@ -543,6 +483,27 @@ export function EmergencyReport({
                     </div>
                 </div>
             </div>
+
+            {showMap && (
+                <div className="max-w-7xl mx-auto mt-16 md:mt-24 relative z-10">
+                    <div className="mb-6 flex flex-col gap-4 border-b border-slate-200/50 pb-4 dark:border-white/5 md:mb-12 md:flex-row md:items-end md:justify-between">
+                        <div className="space-y-3">
+                            <div className="flex items-center gap-3">
+                                <CloudLightning className="h-7 w-7 text-blue-500" />
+                                <h2 className="text-3xl font-black uppercase italic tracking-tighter text-slate-900 dark:text-white sm:text-4xl md:text-5xl">
+                                    Explore Barangay
+                                </h2>
+                            </div>
+                            <p className="max-w-lg text-sm font-medium italic text-slate-500 dark:text-slate-400">
+                                Explore sample destinations and illustrative barangay boundaries. This map is not live or for navigation.
+                            </p>
+                        </div>
+                    </div>
+                    <motion.div initial={false} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+                        <BarangayDiscoveryMap />
+                    </motion.div>
+                </div>
+            )}
         </section>
     );
 }

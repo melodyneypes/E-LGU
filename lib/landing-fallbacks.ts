@@ -1,4 +1,11 @@
 import lguConfig from "@/config/lgu.config.json";
+import { SAMPLE_EVENTS } from "@/lib/public-showcase";
+
+function todayAt(hour: number) {
+    const date = new Date();
+    date.setHours(hour, 0, 0, 0);
+    return date;
+}
 
 export const FALLBACK_HERO_SLIDES = [
     {
@@ -447,13 +454,14 @@ export const FALLBACK_PROJECTS = [
 ];
 
 export const FALLBACK_EVENTS = [
+    ...SAMPLE_EVENTS,
     {
         id: "fallback-event-1",
         title: "Annual Municipal Town Hall & Citizen Assembly",
         description: "Open forum with municipal leaders, budget presentation, and community consultation.",
-        category: "COMMUNITY",
-        startDate: new Date(),
-        endDate: new Date(Date.now() + 4 * 60 * 60 * 1000),
+        category: "Sample Community",
+        startDate: todayAt(9),
+        endDate: todayAt(13),
         venueName: "Municipal Gymnasium & Civic Center",
         address: "Poblacion",
         contactNumber: "(075) 555-0400",
@@ -463,6 +471,7 @@ export const FALLBACK_EVENTS = [
         longitude: 120.4,
         googleMapsUrl: "https://maps.google.com",
         isPublished: true,
+        isSample: true,
         createdAt: new Date(),
         updatedAt: new Date(),
         barangay: null,
@@ -471,9 +480,9 @@ export const FALLBACK_EVENTS = [
         id: "fallback-event-2",
         title: "Mobile Health & Free Medical Check-Up Caravan",
         description: "Free blood pressure monitoring, general consultation, dental check-up, and medicine distribution.",
-        category: "HEALTH",
-        startDate: new Date(),
-        endDate: new Date(Date.now() + 6 * 60 * 60 * 1000),
+        category: "Sample Health",
+        startDate: todayAt(9),
+        endDate: todayAt(15),
         venueName: "Rural Health Unit Main Grounds",
         address: "Poblacion",
         contactNumber: "(075) 555-0401",
@@ -483,6 +492,7 @@ export const FALLBACK_EVENTS = [
         longitude: 120.401,
         googleMapsUrl: "https://maps.google.com",
         isPublished: true,
+        isSample: true,
         createdAt: new Date(),
         updatedAt: new Date(),
         barangay: null,

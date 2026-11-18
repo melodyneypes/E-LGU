@@ -18,7 +18,15 @@ import ParishCorner from "../components/sections/landing/ParishCorner";
 import { AppDownloadSection } from "@/components/sections/landing/AppDownloadSection";
 import { CivicSafetyHub } from "@/components/sections/landing/CivicSafetyHub";
 import { OrdinancesSection } from "@/components/sections/landing/OrdinancesSection";
+import { PublicCommunitySections } from "@/components/sections/landing/PublicCommunitySections";
+import { MapMonitoringSummary } from "@/components/sections/landing/MapMonitoringSummary";
 import prisma from "@/lib/db/prisma";
+import {
+    buildBarangayDirectory,
+    buildGalleryItems,
+    buildProductFestivalShowcase,
+    buildWeatherAdvisories,
+} from "@/lib/public-showcase";
 import { getMultipleSystemSettings } from "@/lib/settings";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
@@ -176,7 +184,15 @@ export default async function Home({
         rawLatestCollection,
         barangayList,
         transactionTypes,
-        rawLegislativeDocs
+        rawLegislativeDocs,
+        showcaseBarangays,
+        showcaseGalleryNews,
+        showcaseGalleryEvents,
+        showcaseGalleryProjects,
+        showcaseGalleryPlaces,
+        showcaseProductEvents,
+        showcaseProductListings,
+        showcaseWeatherAnnouncements
     ] = await Promise.all([
         prisma.heroSlide.findMany({
             where: {
@@ -334,14 +350,96 @@ export default async function Home({
                 ...(isFiltered ? { barangay: selectedBarangay } : {})
             } as any,
             orderBy: { dateApproved: 'desc' }
-        }).catch(() => []) : Promise.resolve([]))
+        }).catch(() => []) : Promise.resolve([])),
+        prisma.barangayInfo.findMany({
+            orderBy: { name: "asc" },
+            select: { name: true, description: true, coverImageUrl: true, captainName: true },
+        }).catch((error: unknown) => {
+            console.error("Failed to load homepage barangay showcase:", error);
+            return [];
+        }),
+        prisma.news.findMany({
+            where: { isPublished: true },
+            orderBy: { publishDate: "desc" },
+            take: 30,
+            select: { id: true, title: true, category: true, imageUrl: true, images: true, publishDate: true },
+        }).catch((error: unknown) => {
+            console.error("Failed to load homepage gallery news:", error);
+            return [];
+        }),
+        prisma.event.findMany({
+            where: { isPublished: true },
+            orderBy: { startDate: "desc" },
+            take: 30,
+            select: { id: true, title: true, category: true, imageUrl: true, startDate: true },
+        }).catch((error: unknown) => {
+            console.error("Failed to load homepage gallery events:", error);
+            return [];
+        }),
+        prisma.project.findMany({
+            where: { isPublished: true },
+            orderBy: { updatedAt: "desc" },
+            take: 30,
+            select: { id: true, title: true, category: true, imageUrl: true, updatedAt: true },
+        }).catch((error: unknown) => {
+            console.error("Failed to load homepage gallery projects:", error);
+            return [];
+        }),
+        prisma.tourismSpot.findMany({
+            where: { isPublished: true },
+            orderBy: { name: "asc" },
+            take: 30,
+            select: { id: true, name: true, category: true, imageUrl: true, updatedAt: true },
+        }).catch((error: unknown) => {
+            console.error("Failed to load homepage gallery destinations:", error);
+            return [];
+        }),
+        prisma.event.findMany({
+            where: { isPublished: true },
+            orderBy: { startDate: "asc" },
+            select: { id: true, title: true, category: true, description: true, startDate: true, imageUrl: true },
+        }).catch((error: unknown) => {
+            console.error("Failed to load homepage product and festival showcase:", error);
+            return [];
+        }),
+        prisma.tourismSpot.findMany({
+            where: { isPublished: true },
+            orderBy: { name: "asc" },
+            select: { id: true, name: true, category: true, description: true, imageUrl: true },
+        }).catch((error: unknown) => {
+            console.error("Failed to load homepage product showcase:", error);
+            return [];
+        }),
+        prisma.announcement.findMany({
+            where: {
+                isActive: true,
+                approvalStatus: "APPROVED",
+                OR: [{ expiryDate: null }, { expiryDate: { gt: new Date() } }],
+            },
+            orderBy: { createdAt: "desc" },
+            take: 40,
+            select: { id: true, title: true, content: true, category: true, createdAt: true },
+        }).catch((error: unknown) => {
+            console.error("Failed to load homepage weather advisories:", error);
+            return [];
+        })
     ]);
+
+    const publicBarangays = buildBarangayDirectory(showcaseBarangays);
+    const publicGalleryItems = buildGalleryItems({
+        news: showcaseGalleryNews,
+        events: showcaseGalleryEvents,
+        projects: showcaseGalleryProjects,
+        places: showcaseGalleryPlaces,
+    });
+    const publicProductFestivalShowcase = buildProductFestivalShowcase(showcaseProductEvents, showcaseProductListings);
+    const publicWeatherAdvisories = buildWeatherAdvisories(showcaseWeatherAnnouncements);
 
     const slides = rawSlides.length > 0 ? rawSlides : FALLBACK_HERO_SLIDES;
     const tourismSpots = mergeByKey(rawTourismSpots as any[], FALLBACK_TOURISM_SPOTS, "name", 5) as any[];
     const dining = mergeByKey(rawDining as any[], FALLBACK_DINING, "name", 4) as any[];
     const lodging = mergeByKey(rawLodging as any[], FALLBACK_ACCOMMODATION, "name", 4) as any[];
-    const events = rawEvents.length > 0 ? rawEvents : FALLBACK_EVENTS;
+    const events = mergeByKey(rawEvents as any[], FALLBACK_EVENTS, "title");
     const news = mergeByKey(rawNews as any[], FALLBACK_NEWS, "title", 3) as any[];
     const projects = mergeByKey(rawProjects as any[], FALLBACK_PROJECTS, "title", 3) as any[];
     const jobs = mergeByKey(rawJobs as any[], FALLBACK_JOBS, "title", 3) as any[];
@@ -528,55 +626,50 @@ export default async function Home({
 
             <CivicSafetyHub themeColor={themeColor} />
 
-            {showAppDownload && (
-                <AppDownloadSection
+            {showEmergency && (
+                <EmergencyReport
+                    initialHotlines={hotlines}
+                    initialFleet={initialFleet}
+                    initialDispatchHotlines={initialDispatchHotlines}
+                    showMap={showMap}
+                    isMaintenanceActive={maintenance}
                     themeColor={themeColor}
-                    googlePlayUrl={googlePlayUrl}
-                    appStoreUrl={appStoreUrl}
-                    apkDownloadUrl={apkDownloadUrl}
-                    isLoggedIn={!!session}
                 />
             )}
+            <MapMonitoringSummary weatherAdvisories={publicWeatherAdvisories} />
 
             <div className="space-y-4 pb-6 md:pb-0">
-                {showDiningLodging && (
-                    <DiningLodging items={discoveryItems} />
+                {showServices && (
+                    <Services services={services} themeColor={themeColor} isMaintenanceActive={maintenance} />
                 )}
-                {showPlacesToVisit && (
-                    <PlacesToVisit spots={tourismSpots} />
-                )}
-
-                {/* Major Updates: Events with Calendar */}
-                {showEvents && (
-                    <EventsCalendarSection events={events} />
-                )}
-
-                {/* Announcements & News Section */}
                 {showAnnouncements && (
-                    <AnnouncementsNews 
-                        announcements={announcements} 
-                        healthAnnouncements={healthAnnouncements} 
-                        news={news} 
-                        themeColor={themeColor} 
+                    <AnnouncementsNews
+                        announcements={announcements}
+                        healthAnnouncements={healthAnnouncements}
+                        news={news}
+                        themeColor={themeColor}
                     />
-                )}
-
-                <OrdinancesSection documents={legislativeDocs as any[]} themeColor={themeColor} />
-
-                {/* Infrastructure Projects Section */}
-                {showLGUProjects && (
-                    <LGUProjects projects={projects} />
-                )}
-
-                {showJobs && (
-                    <JobBoard jobs={jobs} isMaintenanceActive={maintenance} />
                 )}
                 {showGovernment && (
                     <Government officials={officials} barangay={selectedBarangay} />
                 )}
-                {showServices && (
-                    <Services services={services} themeColor={themeColor} isMaintenanceActive={maintenance} />
+                {showEvents && (
+                    <EventsCalendarSection events={events} />
                 )}
+                <OrdinancesSection documents={legislativeDocs as any[]} themeColor={themeColor} />
+                {showLGUProjects && <LGUProjects projects={projects} />}
+                {showJobs && <JobBoard jobs={jobs} isMaintenanceActive={maintenance} />}
+            </div>
+
+            <PublicCommunitySections
+                barangays={publicBarangays}
+                galleryItems={publicGalleryItems}
+                showcases={publicProductFestivalShowcase}
+            />
+
+            <div className="space-y-4 pb-6 md:pb-0">
+                {showDiningLodging && <DiningLodging items={discoveryItems} />}
+                {showPlacesToVisit && <PlacesToVisit spots={tourismSpots} />}
             </div>
 
             {showChurch && (
@@ -586,14 +679,13 @@ export default async function Home({
                     collections={latestCollection}
                 />
             )}
-            {showEmergency && (
-                <EmergencyReport 
-                    initialHotlines={hotlines} 
-                    initialFleet={initialFleet}
-                    initialDispatchHotlines={initialDispatchHotlines}
-                    showMap={showMap} 
-                    isMaintenanceActive={maintenance} 
+            {showAppDownload && (
+                <AppDownloadSection
                     themeColor={themeColor}
+                    googlePlayUrl={googlePlayUrl}
+                    appStoreUrl={appStoreUrl}
+                    apkDownloadUrl={apkDownloadUrl}
+                    isLoggedIn={!!session}
                 />
             )}
             <Footer

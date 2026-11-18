@@ -149,6 +149,11 @@ export function UserEventsView({
                                         <h3 className="text-sm md:text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tight group-hover:text-primary transition-colors leading-tight italic line-clamp-2">
                                             {item.title}
                                         </h3>
+                                        {item.isSample && (
+                                            <span className="inline-block text-[8px] md:text-[9px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                                                Sample event
+                                            </span>
+                                        )}
 
                                         <div className="flex items-start gap-1.5 text-slate-400">
                                             <MapPin className="w-3 h-3 mt-0.5 text-primary shrink-0" />

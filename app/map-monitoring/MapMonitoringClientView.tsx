@@ -18,6 +18,7 @@ import {
     Home,
     PhoneCall,
 } from "lucide-react";
+import { BarangayDiscoveryMap } from "@/components/maps/BarangayDiscoveryMap";
 import { SimulatedSituationMap } from "@/components/maps/SimulatedSituationMap";
 import { SimpleDisasterView } from "@/app/admin/disasters/components/SimpleDisasterView";
 import { Button } from "@/components/ui/button";
@@ -51,33 +52,33 @@ export function MapMonitoringClientView({
             id: "cam-01",
             name: "Municipal Hall Junction",
             sector: "Poblacion Central",
-            status: "ONLINE",
-            fps: "30 FPS · 1080p",
-            traffic: "Light Traffic",
+            status: "SAMPLE",
+            fps: "Illustrative · not live",
+            traffic: "Demo data",
         },
         {
             id: "cam-02",
             name: "Public Market Main Gate",
             sector: "Commercial District",
-            status: "ONLINE",
-            fps: "30 FPS · 1080p",
-            traffic: "Moderate Flow",
+            status: "SAMPLE",
+            fps: "Illustrative · not live",
+            traffic: "Demo data",
         },
         {
             id: "cam-03",
             name: "National Highway Crossing",
             sector: "Boundary North",
-            status: "ONLINE",
-            fps: "30 FPS · 1080p",
-            traffic: "Clear Roadway",
+            status: "SAMPLE",
+            fps: "Illustrative · not live",
+            traffic: "Demo data",
         },
         {
             id: "cam-04",
             name: "Bridge & Spillway Sensor",
             sector: "River Basin Sector",
-            status: "ONLINE",
-            fps: "24 FPS · IR Night",
-            traffic: "Water Level Normal",
+            status: "SAMPLE",
+            fps: "Illustrative · not live",
+            traffic: "Demo data",
         },
     ];
 
@@ -135,7 +136,7 @@ export function MapMonitoringClientView({
                         </div>
                     </div>
                     <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 font-medium italic leading-relaxed">
-                        Real-time situational awareness hub of {brandWord1}{brandWord2}. Track community facilities, simulated response units, regional weather systems, and public safety advisories.
+                        Explore sample community facilities, response routes, destinations, and public safety information for {brandWord1}{brandWord2}. Map boundaries and monitoring details are illustrative, not live data.
                     </p>
                 </div>
 
@@ -161,48 +162,22 @@ export function MapMonitoringClientView({
                 </div>
             </div>
 
-            {/* Interactive Community Situation Map */}
             <SimulatedSituationMap />
 
-            {/* Live Weather Radar + Environmental Pulse */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-                <div className="lg:col-span-8 bg-white dark:bg-[#0f1420] rounded-[2rem] border border-slate-200 dark:border-white/10 shadow-xl overflow-hidden flex flex-col">
-                    <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-white/5 flex flex-wrap items-center justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                            <CloudLightning className="w-5 h-5 text-sky-500" />
-                            <div>
-                                <h2 className="text-lg font-black uppercase italic tracking-tight text-slate-900 dark:text-white">
-                                    Live Weather & Wind Radar
-                                </h2>
-                                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                                    Regional meteorological feed powered by Windy ECMWF
-                                </p>
-                            </div>
-                        </div>
-                        <span className="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest bg-sky-500/10 text-sky-500 border border-sky-500/20">
-                            Live Satellite Feed
-                        </span>
-                    </div>
-                    <div className="relative flex-1 min-h-[380px] sm:min-h-[440px] bg-slate-900">
-                        <iframe
-                            width="100%"
-                            height="100%"
-                            src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=km/h&zoom=6&overlay=wind&product=ecmwf&level=surface&lat=15.9&lon=120.4"
-                            frameBorder="0"
-                            title="Live Weather Map"
-                            loading="lazy"
-                            className="absolute inset-0 w-full h-full"
-                        />
-                    </div>
+            <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
+                <div className="lg:col-span-8">
+                    <BarangayDiscoveryMap />
                 </div>
 
-                {/* Environmental Telemetry & Advisories */}
-                <div className="lg:col-span-4 flex flex-col gap-6">
-                    <div className="p-6 sm:p-8 bg-white dark:bg-[#0f1420] rounded-[2rem] border border-slate-200 dark:border-white/10 shadow-xl space-y-6 flex-1">
-                        <h3 className="text-base font-black text-slate-900 dark:text-white uppercase italic tracking-tight flex items-center gap-2.5">
-                            <Activity className="w-5 h-5" style={{ color: themeColor }} />
-                            Environmental Telemetry
-                        </h3>
+                <div className="flex flex-col gap-6 lg:col-span-4">
+                    <div className="flex-1 space-y-6 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-xl dark:border-white/10 dark:bg-[#0f1420] sm:p-8">
+                        <div className="flex items-center justify-between gap-3">
+                            <h2 className="flex items-center gap-2.5 text-base font-black uppercase italic tracking-tight text-slate-900 dark:text-white">
+                                <Activity className="h-5 w-5" style={{ color: themeColor }} />
+                                Environmental Telemetry
+                            </h2>
+                            <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-[8px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-300">Sample</span>
+                        </div>
 
                         <div className="space-y-4">
                             {[
@@ -211,34 +186,37 @@ export function MapMonitoringClientView({
                                 { label: "Waterway / Spillway", value: "Normal Level", icon: Waves, color: "text-blue-500" },
                                 { label: "Seismic Alert", value: "Level 0 (Normal)", icon: Activity, color: "text-emerald-500" },
                                 { label: "Flood Risk Index", value: "Low Advisory", icon: AlertTriangle, color: "text-amber-500" },
-                            ].map((item, idx) => (
+                            ].map((item) => (
                                 <div
-                                    key={idx}
-                                    className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/5"
+                                    key={item.label}
+                                    className="flex items-center justify-between gap-2 rounded-2xl border border-slate-100 bg-slate-50 p-3 dark:border-white/5 dark:bg-white/[0.03]"
                                 >
                                     <div className="flex items-center gap-3">
-                                        <item.icon className={cn("w-4 h-4 shrink-0", item.color)} />
-                                        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                        <item.icon className={cn("h-4 w-4 shrink-0", item.color)} />
+                                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                             {item.label}
                                         </span>
                                     </div>
-                                    <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase">
+                                    <span className="text-[10px] font-black uppercase text-slate-900 dark:text-white">
                                         {item.value}
                                     </span>
                                 </div>
                             ))}
                         </div>
+                        <p className="text-[10px] leading-relaxed text-amber-700 dark:text-amber-300">
+                            Illustrative readings only. No live weather, hazard, or sensor feed is connected.
+                        </p>
                     </div>
 
-                    <div className="p-6 sm:p-7 bg-slate-900 dark:bg-[#0a0f1d] rounded-[2rem] border border-white/10 text-white space-y-3 shadow-xl">
+                    <div className="space-y-3 rounded-[2rem] border border-white/10 bg-slate-900 p-6 text-white shadow-xl dark:bg-[#0a0f1d] sm:p-7">
                         <div className="flex items-center gap-2.5">
-                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-                            <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-emerald-400">
-                                MDRRMO Operations Status
-                            </h4>
+                            <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+                            <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-amber-300">
+                                MDRRMO Demo Status
+                            </h3>
                         </div>
-                        <p className="text-xs text-slate-300 font-medium italic leading-relaxed">
-                            All municipal monitoring nodes and emergency dispatch channels are operating normally. Report road hazards or emergencies immediately through our 24/7 hotlines.
+                        <p className="text-xs font-medium italic leading-relaxed text-slate-300">
+                            Sample monitoring overview only. For real emergencies, contact verified local hotlines directly.
                         </p>
                     </div>
                 </div>
@@ -255,7 +233,7 @@ export function MapMonitoringClientView({
                             </h2>
                         </div>
                         <p className="text-xs text-slate-500 dark:text-slate-400 font-medium italic mt-1">
-                            Key public intersections and critical infrastructure monitoring points
+                            Fictional sample nodes only — no live CCTV connection or monitoring
                         </p>
                     </div>
                     <span className="px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-amber-500/10 text-amber-500 border border-amber-500/20 w-fit">
@@ -275,8 +253,8 @@ export function MapMonitoringClientView({
                                     <span className="px-2.5 py-1 rounded-md bg-black/60 border border-white/10 text-[9px] font-mono font-bold text-slate-300 uppercase">
                                         {cam.id}
                                     </span>
-                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-[9px] font-black text-emerald-300 uppercase tracking-wider">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/30 text-[9px] font-black text-amber-300 uppercase tracking-wider">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                                         {cam.status}
                                     </span>
                                 </div>

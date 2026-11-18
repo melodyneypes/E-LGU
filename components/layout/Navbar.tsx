@@ -182,6 +182,27 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
             color: "text-rose-500 bg-rose-500/10"
         },
         {
+            name: "Community Gallery",
+            href: "/user/gallery",
+            desc: "Photos from local events, projects & destinations",
+            icon: Archive,
+            color: "text-violet-500 bg-violet-500/10"
+        },
+        {
+            name: "Products & Festivals",
+            href: "/user/products-and-festivals",
+            desc: "Local products, crafts & community celebrations",
+            icon: Globe,
+            color: "text-amber-500 bg-amber-500/10"
+        },
+        {
+            name: "Weather Watch",
+            href: "/user/weather-watch",
+            desc: "Weather notices and emergency preparedness",
+            icon: Activity,
+            color: "text-sky-500 bg-sky-500/10"
+        },
+        {
             name: "News & Announcements",
             href: "/user/updates",
             desc: "Latest bulletins, announcements & news",
@@ -204,6 +225,34 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
             desc: "History, mission, vision & leadership overview",
             icon: Building2,
             color: "text-blue-500 bg-blue-500/10"
+        },
+        {
+            name: "Explore by Barangay",
+            href: "/about/barangays",
+            desc: "Community profiles and local leadership",
+            icon: MapPin,
+            color: "text-cyan-500 bg-cyan-500/10"
+        },
+        {
+            name: "Transparency & Budget",
+            href: "/user/transparency",
+            desc: "Annual budget, sector allocations & full disclosure",
+            icon: BarChart3,
+            color: "text-emerald-500 bg-emerald-500/10"
+        },
+        {
+            name: "Bids & Awards (BAC)",
+            href: "/user/bids-and-awards",
+            desc: "Public procurement, ITBs, NOA & awarded contracts",
+            icon: Scale,
+            color: "text-amber-500 bg-amber-500/10"
+        },
+        {
+            name: "FOI Request & Tracker",
+            href: "/user/foi",
+            desc: "Request public LGU records with 15-day SLA timer",
+            icon: FileText,
+            color: "text-indigo-500 bg-indigo-500/10"
         },
         {
             name: "Municipality Social Feed",
@@ -407,6 +456,9 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                 pathname.startsWith("/user/announcements") ||
                 pathname.startsWith("/user/ordinances")
             );
+        }
+        if (href === "/about") {
+            return pathname.startsWith("/about") || pathname.startsWith("/user/transparency") || pathname.startsWith("/user/bids-and-awards") || pathname.startsWith("/user/foi");
         }
         if (href.startsWith("/#")) {
             return pathname === "/" && activeSection === href.slice(1);
@@ -1250,14 +1302,14 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                                     data-theme-toggle-btn="true"
                                                     onClick={handleThemeToggle}
                                                     className={cn(
-                                                        "w-10 h-5.5 rounded-full relative transition-all duration-300 flex items-center px-0.5 cursor-pointer",
+                                                        "w-10 h-5.5 shrink-0 rounded-full relative transition-all duration-300 flex items-center px-0.5 cursor-pointer",
                                                         isDark ? "bg-slate-700" : "bg-slate-200"
                                                     )}
                                                     style={isDark ? { backgroundColor: `${themeColor}80` } : undefined}
                                                 >
                                                     <motion.div
                                                         layout
-                                                        className="w-4 h-4 rounded-full bg-white shadow-sm dark:translate-x-[18px]"
+                                                        className="w-4 h-4 rounded-full bg-white shadow-sm"
                                                         animate={{ x: isDark ? 18 : 0 }}
                                                         transition={{ type: "spring", stiffness: 500, damping: 30 }}
                                                     />

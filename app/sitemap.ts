@@ -17,6 +17,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/transparency",
     "/contact",
     "/about",
+    "/about/barangays",
+    "/user/gallery",
+    "/user/products-and-festivals",
+    "/user/weather-watch",
     "/faqs",
     "/citizen-charter",
   ];
