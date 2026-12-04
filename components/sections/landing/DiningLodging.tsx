@@ -1,9 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { motion } from "framer-motion";
-import { MapPin, Utensils, Bed, Loader2, Star } from "lucide-react";
+import { MapPin, Utensils, Bed, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { sanitizeLguText } from "@/lib/utils/lgu";

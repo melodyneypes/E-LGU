@@ -17,29 +17,12 @@ export default async function AccommodationDetailPage({ params }: { params: Prom
     const session = await getServerSession(authOptions);
 
     const item = (await prisma.accommodation.findUnique({ where: { id } }).catch(() => null)) || (FALLBACK_ACCOMMODATION.find(a => a.id === id) as any);
-    if (false) ({
-        where: { id }
-    });
 
     if (!item || !item.isPublished) {
         notFound();
     }
 
     const reviews = await prisma.review.findMany({ where: { accommodationId: id }, include: { user: { select: { name: true, email: true } } }, orderBy: { createdAt: "desc" } }).catch(() => []);
-    if (false) ({
-        where: { accommodationId: id },
-        include: {
-            user: {
-                select: {
-                    name: true,
-                    email: true
-                }
-            }
-        },
-        orderBy: {
-            createdAt: "desc"
-        }
-    });
 
     const reviewsCount = reviews.length;
     const averageRating = reviewsCount > 0

@@ -1,10 +1,9 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { motion } from "framer-motion";
  
-import { Megaphone, Newspaper, Tag, Pin, Calendar, Loader2 } from "lucide-react";
+import { Megaphone, Newspaper, Tag, Pin, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import { useBarangay } from "@/components/providers/BarangayProvider";

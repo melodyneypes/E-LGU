@@ -13,9 +13,6 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
     const { id } = await params;
 
     const item = (await prisma.event.findUnique({ where: { id } }).catch(() => null)) || (FALLBACK_EVENTS.find(e => e.id === id) as any);
-    if (false) ({
-        where: { id }
-    });
 
     if (!item || !item.isPublished) {
         notFound();

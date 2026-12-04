@@ -3,13 +3,11 @@
 import React from "react";
 import {
   Ruler,
-  FileText,
   Home,
   ClipboardList,
   Wallet,
   Scroll,
   MapPin,
-  Shield,
   Users,
   FileSignature,
 } from "lucide-react";

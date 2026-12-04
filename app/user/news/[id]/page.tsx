@@ -14,9 +14,6 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ id:
     const { id } = await params;
 
     const news = (await prisma.news.findUnique({ where: { id } }).catch(() => null)) || (FALLBACK_NEWS.find(n => n.id === id) as any);
-    if (false) ({
-        where: { id }
-    });
 
     if (!news) {
         notFound();

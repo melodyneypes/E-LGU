@@ -10,9 +10,6 @@ export default async function AnnouncementDetailPage({ params }: { params: Promi
     const { id } = await params;
 
     const announcement = (await prisma.announcement.findUnique({ where: { id } }).catch(() => null)) || (FALLBACK_ANNOUNCEMENTS.find(a => a.id === id) as any);
-    if (false) ({
-        where: { id }
-    });
 
     if (!announcement || announcement.category === "Health") {
         notFound();

@@ -6,7 +6,6 @@ import {
   FileText,
   Home,
   Wallet,
-  Scroll,
   Zap,
   Users,
   Shield,

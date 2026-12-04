@@ -1,9 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { motion } from "framer-motion";
-import { FolderKanban, MapPin, Gauge, Calendar, Loader2 } from "lucide-react";
+import { FolderKanban, MapPin, Gauge, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { cn } from "@/lib/utils";

@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 
-import { Camera, Map as MapIcon, Compass, ExternalLink, Loader2 } from "lucide-react";
+import { Camera, Map as MapIcon, Compass, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TourismSpot } from "@prisma/client";
 import lguConfig from "@/config/lgu.config.json";
@@ -179,17 +179,13 @@ export function PlacesToVisit({ spots }: PlacesToVisitProps) {
             </div>
             
             <div className="flex justify-center mt-8 md:mt-12">
-                <a
+                <Link
                     href="/user/tourism"
-                    onClick={(e) => {
-                        e.preventDefault();
-                        router.push("/user/tourism");
-                    }}
                     className="w-full md:w-[400px] px-8 py-3.5 md:py-5 bg-primary hover:opacity-90 text-white rounded-[2rem] font-black uppercase tracking-widest text-[9px] md:text-[10px] transition-all cursor-pointer shadow-xl shadow-primary/25 active:scale-95 group flex items-center justify-center gap-2 md:gap-3 border-none no-underline"
                 >
                     <Compass className="w-3.5 h-3.5 md:w-4 md:h-4 group-hover:rotate-45 transition-transform" />
                     Explore Entire Gallery
-                </a>
+                </Link>
             </div>
 
             <script dangerouslySetInnerHTML={{ __html: inlineGalleryScript }} />

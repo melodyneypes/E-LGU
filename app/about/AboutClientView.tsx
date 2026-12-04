@@ -4,7 +4,7 @@ import * as React from "react";
 import { motion, Variants } from "framer-motion";
 import {
     Target, Eye, Quote, HeartHandshake, Building2, Home, Globe,
-    Landmark, ShieldCheck, Cpu, Users, Clock, MapPin, Phone, Mail, Award, Sprout
+    ShieldCheck, Cpu, Users, Clock, MapPin, Phone, Award, Sprout
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";

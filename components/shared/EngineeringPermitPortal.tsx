@@ -1,4 +1,4 @@
-/* eslint-disable react/no-unescaped-entities, @next/next/no-img-element */
+/* eslint-disable react/no-unescaped-entities */
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -13,11 +13,8 @@ import {
   Home,
   Landmark,
   MapPin,
-  Ruler,
-  Scroll,
   UploadCloud,
   User,
-  Wallet,
   AlertCircle,
   Building2,
   CheckCircle2,

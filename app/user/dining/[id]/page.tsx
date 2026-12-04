@@ -16,29 +16,12 @@ export default async function DiningDetailPage({ params }: { params: Promise<{ i
     const session = await getServerSession(authOptions);
 
     const item = (await prisma.dining.findUnique({ where: { id } }).catch(() => null)) || (FALLBACK_DINING.find(d => d.id === id) as any);
-    if (false) ({
-        where: { id }
-    });
 
     if (!item || !item.isPublished) {
         notFound();
     }
 
     const reviews = await prisma.review.findMany({ where: { diningId: id }, include: { user: { select: { name: true, email: true } } }, orderBy: { createdAt: "desc" } }).catch(() => []);
-    if (false) ({
-        where: { diningId: id },
-        include: {
-            user: {
-                select: {
-                    name: true,
-                    email: true
-                }
-            }
-        },
-        orderBy: {
-            createdAt: "desc"
-        }
-    });
 
     const reviewsCount = reviews.length;
     const averageRating = reviewsCount > 0

@@ -6,7 +6,6 @@ import {
   Ruler,
   FileText,
   Home,
-  ClipboardList,
   Wallet,
   Scroll,
   Flame,

@@ -342,24 +342,6 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
 
-    const backgroundColor = useTransform(
-        scrollY,
-        [0, 60],
-        [isTransparentNavPage ? "rgba(255, 255, 255, 0)" : "rgba(255, 255, 255, 0.95)", "rgba(255, 255, 255, 0.95)"]
-    );
-
-    const darkBackgroundColor = useTransform(
-        scrollY,
-        [0, 60],
-        [isTransparentNavPage ? "rgba(10, 12, 16, 0)" : "rgba(10, 12, 16, 0.95)", "rgba(10, 12, 16, 0.95)"]
-    );
-
-    const backdropBlur = useTransform(
-        scrollY,
-        [0, 60],
-        [isTransparentNavPage ? "blur(0px)" : "blur(20px)", "blur(20px)"]
-    );
-
     const color = useTransform(
         scrollY,
         [0, 60],
@@ -370,12 +352,6 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
         scrollY,
         [0, 60],
         ["rgba(255, 255, 255, 1)", "rgba(255, 255, 255, 1)"]
-    );
-
-    const shadow = useTransform(
-        scrollY,
-        [0, 60],
-        [isTransparentNavPage ? "none" : "0 4px 30px -10px rgba(0, 0, 0, 0.1)", "0 4px 30px -10px rgba(0, 0, 0, 0.1)"]
     );
 
     const borderOpacity = useTransform(scrollY, [0, 60], [isTransparentNavPage ? 0 : 1, 1]);
