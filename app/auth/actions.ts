@@ -9,6 +9,7 @@ import crypto from "crypto";
 import { revalidatePath } from "next/cache";
 import { isRateLimited, getClientIp } from "@/lib/rate-limit";
 import { sendEmail } from "@/lib/mail";
+import { verifyCaptcha } from "@/lib/captcha";
 
 export async function sendOTP(email: string, forceNew: boolean = false) {
     try {
@@ -322,10 +323,16 @@ export async function checkEmailExists(email: string) {
  * Requests a password reset for the given email.
  * Anti-enumeration: Always returns success regardless if email exists.
  */
-export async function requestPasswordReset(email: string) {
+export async function requestPasswordReset(email: string, captchaToken: string | null) {
     try {
         const ip = await getClientIp();
         const emailClean = email.trim().toLowerCase();
+
+        // CAPTCHA before rate limit / DB / email sending
+        const captcha = await verifyCaptcha(captchaToken, emailClean, ip);
+        if (!captcha.success) {
+            return { success: false, error: captcha.error || "CAPTCHA verification failed." };
+        }
 
         // Rate limit: max 3 reset requests per hour per IP+email
         const limitKey = `reset:${emailClean}:${ip}`;
