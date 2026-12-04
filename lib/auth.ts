@@ -31,33 +31,36 @@ export const authOptions: NextAuthOptions = {
 
                 const emailClean = credentials.email.trim().toLowerCase();
                 const limitKey = `login:fail:${emailClean}:${ip}`;
-
-                // 1. Peek if they are already locked out (Max 5 failed logins per 15 minutes)
-                const existingLimit = await prisma.rateLimit.findUnique({
-                    where: { key: limitKey }
-                });
                 const now = new Date();
+
+                // 1. Fetch rate limit & user in parallel to avoid sequential DB roundtrips
+                const [existingLimit, user] = await Promise.all([
+                    prisma.rateLimit.findUnique({
+                        where: { key: limitKey }
+                    }),
+                    (async () => {
+                        try {
+                            const rawUsers: any[] = await prisma.$queryRaw`
+                                SELECT "id", "name", "email", "password", "role"::text as "role", "isEmailVerified", "isPasswordChanged", "rejectionCount", "managedBarangay", "department", "accessiblePages", "assignedDoctorId"
+                                FROM "User" WHERE LOWER("email") = ${emailClean}
+                            `;
+                            return rawUsers[0] || null;
+                        } catch {
+                            try {
+                                return await prisma.user.findUnique({
+                                    where: { email: emailClean },
+                                    include: { residentProfile: true }
+                                });
+                            } catch {
+                                return null;
+                            }
+                        }
+                    })(),
+                ]);
+
                 if (existingLimit && existingLimit.attempts >= 5 && existingLimit.expiresAt > now) {
                     const minutesLeft = Math.ceil((existingLimit.expiresAt.getTime() - now.getTime()) / 60000);
                     throw new Error(`Too many failed login attempts. Try again in ${minutesLeft} minute(s).`);
-                }
-
-                let user: any = null;
-                try {
-                    const rawUsers: any[] = await prisma.$queryRaw`
-                        SELECT "id", "name", "email", "password", "role"::text as "role", "isEmailVerified", "isPasswordChanged", "rejectionCount", "managedBarangay", "department", "accessiblePages", "assignedDoctorId"
-                        FROM "User" WHERE LOWER("email") = ${emailClean}
-                    `;
-                    user = rawUsers[0] || null;
-                } catch {
-                    try {
-                        user = await prisma.user.findUnique({
-                            where: { email: emailClean },
-                            include: { residentProfile: true }
-                        });
-                    } catch {
-                        user = null;
-                    }
                 }
 
                 if (!user || !user.password) {
@@ -79,9 +82,10 @@ export const authOptions: NextAuthOptions = {
                     throw new Error("Invalid email or password");
                 }
 
-                // Clean/Reset failed attempts upon successful login
-                // Using deleteMany() instead of delete() — safe even if no record exists
-                await prisma.rateLimit.deleteMany({ where: { key: limitKey } });
+                // Clean/Reset failed attempts only if a rate-limit record actually existed
+                if (existingLimit) {
+                    await prisma.rateLimit.deleteMany({ where: { key: limitKey } });
+                }
 
                 // Block login if user is a VENDOR record
                 if (user.role === "VENDOR") {
