@@ -427,7 +427,7 @@ export default async function Home({
     ]);
 
     const publicBarangays = buildBarangayDirectory(showcaseBarangays);
-    const publicGalleryItems = buildGalleryItems({
+    const _publicGalleryItems = buildGalleryItems({
         news: showcaseGalleryNews,
         events: showcaseGalleryEvents,
         projects: showcaseGalleryProjects,

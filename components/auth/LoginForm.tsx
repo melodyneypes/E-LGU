@@ -697,7 +697,7 @@ export function LoginForm({ themeColor = "#0038a8", isMaintenanceActive = false 
                     </div>
                 )}
 
-                <form onSubmit={form.handleSubmit((values) => onSubmit(values))} className="space-y-6">
+                <form onSubmit={(e) => form.handleSubmit((values) => onSubmit(values))(e)} className="space-y-6">
                     <div className="space-y-2 text-left">
                         <Label htmlFor="login-email" className="text-slate-700 dark:text-slate-300 font-bold uppercase text-[10px] tracking-widest">Email Address</Label>
                         <div className="relative">
