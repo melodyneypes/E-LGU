@@ -6,6 +6,7 @@ const lguConfig = require("./config/lgu.config.json");
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  allowedDevOrigins: ["100.75.211.46", "localhost", "127.0.0.1", "100.102.115.23"],
   serverExternalPackages: ["@prisma/client", ".prisma/client", "mariadb", "@prisma/adapter-mariadb"],
   experimental: {
     serverActions: {

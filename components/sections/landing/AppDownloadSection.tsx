@@ -37,7 +37,7 @@ export function AppDownloadSection({ themeColor, googlePlayUrl, appStoreUrl, apk
 
     const cleanPlayUrl = googlePlayUrl && !googlePlayUrl.includes("{{") ? googlePlayUrl : "#";
     const cleanAppStoreUrl = appStoreUrl && !appStoreUrl.includes("{{") ? appStoreUrl : "#";
-    const cleanApkUrl = apkDownloadUrl && !apkDownloadUrl.includes("{{") ? apkDownloadUrl : "#app-download";
+    const cleanApkUrl = apkDownloadUrl && !apkDownloadUrl.includes("{{") ? apkDownloadUrl : "#";
 
     const isPlayStoreDisabled = !cleanPlayUrl || cleanPlayUrl === "#" || cleanPlayUrl.trim() === "";
     const isAppStoreDisabled = !cleanAppStoreUrl || cleanAppStoreUrl === "#" || cleanAppStoreUrl.trim() === "";
@@ -81,8 +81,8 @@ export function AppDownloadSection({ themeColor, googlePlayUrl, appStoreUrl, apk
             description: "Download the application file directly to bypass app stores. Perfect for offline installations.",
             icon: <Cpu className="w-7 h-7" style={{ color: themeColor || "var(--primary-theme)" }} />,
             link: cleanApkUrl,
-            actionText: isApkDisabled ? "Not Available" : "Download APK File",
-            badge: isApkDisabled ? "Unavailable" : "Direct Download",
+            actionText: isApkDisabled ? "Coming Soon" : "Download APK File",
+            badge: isApkDisabled ? "Development Mode" : "Direct Download",
             isDisabled: isApkDisabled
         }
     ];

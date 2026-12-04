@@ -701,8 +701,8 @@ export async function getAmbulanceSettings() {
             });
         }
 
-        const hotlineFilter: any = { ...queryFilter };
-        if (hotlineFilter.status) {
+        const hotlineFilter: any = {};
+        if (queryFilter.status) {
             hotlineFilter.status = { not: "INACTIVE" };
         }
 
@@ -714,8 +714,7 @@ export async function getAmbulanceSettings() {
         if (hotlines.length === 0) {
             const defaults = defaultHotlines.map(item => ({
                 ...item,
-                status: "ACTIVE",
-                assigned_center_id: matchedCenterId
+                status: "ACTIVE"
             }));
             await Promise.all(defaults.map(item => 
                 (prisma as any).rHUAmbulanceHotline.create({ data: item })
@@ -755,9 +754,7 @@ export async function updateAmbulanceSettings(fleet: any[], hotlines: any[]) {
             await tx.rHUAmbulance.deleteMany({
                 where: { assigned_center_id: centerId }
             });
-            await tx.rHUAmbulanceHotline.deleteMany({
-                where: { assigned_center_id: centerId }
-            });
+            await tx.rHUAmbulanceHotline.deleteMany({});
 
             // Re-create new list tagged with this center
             if (fleet && fleet.length > 0) {
@@ -778,8 +775,7 @@ export async function updateAmbulanceSettings(fleet: any[], hotlines: any[]) {
                     data: {
                         name: item.name,
                         number: item.number,
-                        status: item.status || "ACTIVE",
-                        assigned_center_id: centerId
+                        status: item.status || "ACTIVE"
                     }
                 })));
             }

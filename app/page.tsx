@@ -18,8 +18,9 @@ import ParishCorner from "../components/sections/landing/ParishCorner";
 import { AppDownloadSection } from "@/components/sections/landing/AppDownloadSection";
 import { CivicSafetyHub } from "@/components/sections/landing/CivicSafetyHub";
 import { OrdinancesSection } from "@/components/sections/landing/OrdinancesSection";
-import { PublicCommunitySections } from "@/components/sections/landing/PublicCommunitySections";
 import { MapMonitoringSummary } from "@/components/sections/landing/MapMonitoringSummary";
+import { DestinationsMap } from "@/components/sections/landing/DestinationsMap";
+import { ShowcaseSection } from "@/components/sections/landing/ShowcaseSection";
 import prisma from "@/lib/db/prisma";
 import {
     buildBarangayDirectory,
@@ -597,6 +598,29 @@ export default async function Home({
         ...lodgingItems.slice(4),
     ].filter(Boolean);
 
+    const showcaseItems = [
+        ...publicProductFestivalShowcase.products,
+        ...publicProductFestivalShowcase.festivals,
+    ].map((item) => ({
+        id: item.id,
+        name: item.title,
+        description: item.description,
+        image: item.imageUrl,
+        category: item.category,
+        href: item.href,
+    }));
+
+    const mapDestinations = (tourismSpots || []).map((spot: any) => ({
+        id: spot.id,
+        name: spot.name,
+        description: spot.description,
+        imageUrl: spot.imageUrl,
+        barangay: spot.barangay || spot.address || null,
+        address: spot.address,
+        category: spot.category,
+        href: `/user/tourism/${spot.id}`,
+    }));
+
     return (
         <main
             className={cn(
@@ -626,6 +650,59 @@ export default async function Home({
 
             <CivicSafetyHub themeColor={themeColor} />
 
+            {showAppDownload && (
+                <AppDownloadSection
+                    themeColor={themeColor}
+                    googlePlayUrl={googlePlayUrl}
+                    appStoreUrl={appStoreUrl}
+                    apkDownloadUrl={apkDownloadUrl}
+                    isLoggedIn={!!session}
+                />
+            )}
+
+            <div className="space-y-4 pb-6 md:pb-0">
+                {showDiningLodging && <DiningLodging items={discoveryItems} />}
+                {showPlacesToVisit && publicBarangays.length > 0 && (
+                    <DestinationsMap
+                        barangays={publicBarangays.map((b) => ({
+                            name: b.name,
+                            description: b.description,
+                            coverImageUrl: b.coverImageUrl,
+                        }))}
+                        destinations={mapDestinations}
+                        initialBarangay={isFiltered ? selectedBarangay : undefined}
+                    />
+                )}
+                {showcaseItems.length > 0 && <ShowcaseSection items={showcaseItems} />}
+                {showPlacesToVisit && <PlacesToVisit spots={tourismSpots} />}
+                {showMap && <MapMonitoringSummary weatherAdvisories={publicWeatherAdvisories} />}
+                {showEvents && <EventsCalendarSection events={events} />}
+                {showAnnouncements && (
+                    <AnnouncementsNews
+                        announcements={announcements}
+                        healthAnnouncements={healthAnnouncements}
+                        news={news}
+                        themeColor={themeColor}
+                    />
+                )}
+                <OrdinancesSection documents={legislativeDocs as any[]} themeColor={themeColor} />
+                {showLGUProjects && <LGUProjects projects={projects} />}
+                {showJobs && <JobBoard jobs={jobs} isMaintenanceActive={maintenance} />}
+                {showGovernment && (
+                    <Government officials={officials} barangay={selectedBarangay} />
+                )}
+                {showServices && (
+                    <Services services={services} themeColor={themeColor} isMaintenanceActive={maintenance} />
+                )}
+            </div>
+
+            {showChurch && (
+                <ParishCorner
+                    info={churchInfo}
+                    schedules={churchSchedules}
+                    collections={latestCollection}
+                />
+            )}
             {showEmergency && (
                 <EmergencyReport
                     initialHotlines={hotlines}
@@ -636,58 +713,7 @@ export default async function Home({
                     themeColor={themeColor}
                 />
             )}
-            <MapMonitoringSummary weatherAdvisories={publicWeatherAdvisories} />
 
-            <div className="space-y-4 pb-6 md:pb-0">
-                {showServices && (
-                    <Services services={services} themeColor={themeColor} isMaintenanceActive={maintenance} />
-                )}
-                {showAnnouncements && (
-                    <AnnouncementsNews
-                        announcements={announcements}
-                        healthAnnouncements={healthAnnouncements}
-                        news={news}
-                        themeColor={themeColor}
-                    />
-                )}
-                {showGovernment && (
-                    <Government officials={officials} barangay={selectedBarangay} />
-                )}
-                {showEvents && (
-                    <EventsCalendarSection events={events} />
-                )}
-                <OrdinancesSection documents={legislativeDocs as any[]} themeColor={themeColor} />
-                {showLGUProjects && <LGUProjects projects={projects} />}
-                {showJobs && <JobBoard jobs={jobs} isMaintenanceActive={maintenance} />}
-            </div>
-
-            <PublicCommunitySections
-                barangays={publicBarangays}
-                galleryItems={publicGalleryItems}
-                showcases={publicProductFestivalShowcase}
-            />
-
-            <div className="space-y-4 pb-6 md:pb-0">
-                {showDiningLodging && <DiningLodging items={discoveryItems} />}
-                {showPlacesToVisit && <PlacesToVisit spots={tourismSpots} />}
-            </div>
-
-            {showChurch && (
-                <ParishCorner
-                    info={churchInfo}
-                    schedules={churchSchedules}
-                    collections={latestCollection}
-                />
-            )}
-            {showAppDownload && (
-                <AppDownloadSection
-                    themeColor={themeColor}
-                    googlePlayUrl={googlePlayUrl}
-                    appStoreUrl={appStoreUrl}
-                    apkDownloadUrl={apkDownloadUrl}
-                    isLoggedIn={!!session}
-                />
-            )}
             <Footer
                 logoUrl={logoUrl}
                 brandWord1={brandWord1}
