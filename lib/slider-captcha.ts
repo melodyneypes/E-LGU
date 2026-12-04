@@ -207,19 +207,22 @@ export async function verifyAttempt(input: {
     const x = typeof input.x === "number" && Number.isFinite(input.x) ? input.x : NaN;
     if (!challenge || !subject || Number.isNaN(x)) return { ok: false, reason: "invalid", attemptsLeft: 0 };
 
-    // Max 3 tries per puzzle (counted before checking so retries cannot be brute-forced).
-    const limit = await isRateLimited(`cap:att:${challenge.n}`, MAX_ATTEMPTS, CHALLENGE_TTL_MS);
-    if (!limit.success) return { ok: false, reason: "locked", attemptsLeft: 0 };
-
     const tooFast = Date.now() - challenge.iat < MIN_SOLVE_MS;
     const correct = Math.abs(x - challenge.x) <= TOLERANCE_PX;
-    if (tooFast) return { ok: false, reason: "too_fast", attemptsLeft: limit.remaining };
-    if (!correct) return { ok: false, reason: "wrong", attemptsLeft: limit.remaining };
 
-    // A solved puzzle can mint exactly one pass.
-    if (!(await consumeOnce(`cap:solved:${challenge.n}`, CHALLENGE_TTL_MS))) {
-        return { ok: false, reason: "invalid", attemptsLeft: 0 };
+    if (tooFast || !correct) {
+        const limit = await isRateLimited(`cap:att:${challenge.n}`, MAX_ATTEMPTS, CHALLENGE_TTL_MS);
+        if (!limit.success) return { ok: false, reason: "locked", attemptsLeft: 0 };
+        return { ok: false, reason: tooFast ? "too_fast" : "wrong", attemptsLeft: limit.remaining };
     }
+
+    // Run attempt check and single-use consumption in parallel (1 DB roundtrip instead of 2+ sequential).
+    const [limit, consumed] = await Promise.all([
+        isRateLimited(`cap:att:${challenge.n}`, MAX_ATTEMPTS, CHALLENGE_TTL_MS),
+        consumeOnce(`cap:solved:${challenge.n}`, CHALLENGE_TTL_MS),
+    ]);
+    if (!limit.success) return { ok: false, reason: "locked", attemptsLeft: 0 };
+    if (!consumed) return { ok: false, reason: "invalid", attemptsLeft: 0 };
 
     const pass = seal({ t: "pass", n: challenge.n, s: subject, exp: Date.now() + PASS_TTL_MS });
     if (!pass) return { ok: false, reason: "config", attemptsLeft: 0 };

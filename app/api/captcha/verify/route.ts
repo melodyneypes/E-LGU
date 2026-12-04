@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { verifyAttempt } from "@/lib/slider-captcha";
-import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,12 +15,6 @@ const MESSAGES: Record<string, string> = {
 
 export async function POST(req: Request) {
     try {
-        const ip = await getClientIp();
-        const limit = await isRateLimited(`cap:ver:${ip}`, 60, 10 * 60 * 1000);
-        if (!limit.success) {
-            return NextResponse.json({ ok: false, reason: "locked", message: MESSAGES.locked, attemptsLeft: 0 }, { status: 429 });
-        }
-
         const body = await req.json().catch(() => null);
         if (!body || typeof body !== "object") {
             return NextResponse.json({ ok: false, reason: "invalid", message: MESSAGES.invalid, attemptsLeft: 0 }, { status: 400 });
