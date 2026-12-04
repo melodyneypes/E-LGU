@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import {
-    Shield, Menu, X, LogIn, LogOut,
+    Shield, Menu, X, LogIn, LogOut, Home,
     ChevronDown, ChevronRight, Briefcase, Sun, Moon,
     Newspaper, PhoneCall, Info,
     Compass, MapPin, Globe, Activity, Archive,
@@ -387,6 +387,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
 
     // Main nav links (no auth-specific links — those go in the dropdown)
     const mainLinks = [
+        { name: "Home", href: "/", icon: Home },
         { name: "About", href: "/about", icon: Info },
         { name: "Services", href: "/#services", icon: Briefcase },
         { name: "Updates", href: "/#news", icon: Newspaper },
@@ -846,7 +847,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                 key={link.name}
                                 href={link.href}
                                 onClick={(e) => handleNavClick(e, link.href)}
-                                className="relative px-3 xl:px-4 py-2.5 pb-3 group overflow-hidden rounded-full"
+                                className={cn("relative px-3 xl:px-4 py-2.5 pb-3 group overflow-hidden rounded-full", link.name === "Home" && "hidden 2xl:block")}
                             >
                                 {isActive && (
                                     <motion.div

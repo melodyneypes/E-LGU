@@ -96,6 +96,18 @@ function ItemIcon({ item }: { item: SearchItem }) {
     );
 }
 
+// Shown as quick chips when the search box is empty (like EMapandan's "Popular searches")
+const POPULAR: { label: string; href: string }[] = [
+    { label: "Business Permit", href: "/user/services/business-permit-appointment" },
+    { label: "Cedula (CTC)", href: "/user/services/cedula-appointment" },
+    { label: "Civil Registry", href: "/user/services/civil-registry" },
+    { label: "Building Permit", href: "/user/services/building-permit" },
+    { label: "Real Property Tax", href: "/user/services/rpt-appointment" },
+    { label: "RHU Check-up", href: "/user/services/rural-health-unit" },
+    { label: "Emergency Hotlines", href: "/#hotlines" },
+    { label: "Ordinances", href: "/#ordinances" },
+];
+
 const GROUP_ORDER: SearchItem["group"][] = ["Services", "Pages", "Emergency", "Updates", "Account"];
 
 interface NavSearchProps {
@@ -260,6 +272,26 @@ export function NavSearch({ themeColor, className }: NavSearchProps) {
 
                             {/* Results */}
                             <div className="max-h-[50vh] overflow-y-auto p-2">
+                                {!query.trim() && (
+                                    <div className="px-3 pt-2 pb-3">
+                                        <p className="pb-2 text-[9px] font-black uppercase tracking-widest text-slate-400">
+                                            Popular searches
+                                        </p>
+                                        <div className="flex flex-wrap gap-2">
+                                            {POPULAR.map((p) => (
+                                                <button
+                                                    key={p.label}
+                                                    type="button"
+                                                    onClick={() => go(p.href)}
+                                                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
+                                                >
+                                                    <Search className="w-3 h-3" style={{ color: themeColor }} />
+                                                    {p.label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
                                 {flat.length === 0 ? (
                                     <div className="py-10 text-center">
                                         <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
