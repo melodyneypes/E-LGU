@@ -3,6 +3,7 @@
 import { SessionProvider } from "next-auth/react";
 import { Toaster } from "sonner";
 import { BarangayProvider } from "../providers/BarangayProvider";
+import { LanguageProvider } from "../providers/LanguageProvider";
 import { GlobalLoading } from "./GlobalLoading";
 import { NetworkInterceptor } from "./NetworkInterceptor";
 import { RealtimeSettingsListener } from "./RealtimeSettingsListener";
@@ -18,6 +19,7 @@ export function Providers({
 }) {
     return (
         <SessionProvider basePath="/api/auth" refetchOnWindowFocus={false}>
+            <LanguageProvider>
             <BarangayProvider>
                 <AuthOTPGuard />
                 <RealtimeUserListener />
@@ -27,6 +29,7 @@ export function Providers({
                 {children}
                 <Toaster position="top-center" richColors />
             </BarangayProvider>
+            </LanguageProvider>
         </SessionProvider>
     );
 }
