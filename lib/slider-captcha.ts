@@ -1,6 +1,4 @@
 import crypto from "node:crypto";
-import path from "node:path";
-import { readFile } from "node:fs/promises";
 import prisma from "@/lib/db/prisma";
 import { isRateLimited } from "@/lib/rate-limit";
 
@@ -29,17 +27,16 @@ const CHALLENGE_TTL_MS = 3 * 60 * 1000;
 const PASS_TTL_MS = 2 * 60 * 1000;
 const MIN_SOLVE_MS = 700; // a human cannot read + drag faster than this
 
-// Photos already shipped in /public. Add more here any time.
-const BACKGROUNDS = [
-    "images/discovery/eco-park-town-plaza.webp",
-    "images/discovery/lodge-patio.webp",
-    "images/projects/evacuation-civic-center.webp",
-    "images/projects/solar-street-lighting.webp",
-];
-
 // Jigsaw outline inside a 56x56 box (flat left/bottom, knobs on top and right).
 const PIECE_PATH =
     "M8,12 H20 A6,6 0 1 1 32,12 H44 V24 A6,6 0 1 1 44,36 V48 H8 Z";
+
+const PALETTES = [
+    ["#0f172a", "#1d4ed8", "#38bdf8", "#0ea5e9", "#f59e0b"],
+    ["#064e3b", "#059669", "#34d399", "#0284c7", "#fbbf24"],
+    ["#312e81", "#4f46e5", "#818cf8", "#06b6d4", "#f43f5e"],
+    ["#1e293b", "#0f766e", "#2dd4bf", "#3b82f6", "#fb923c"],
+];
 
 /* ----------------------------- sealed tokens ----------------------------- */
 
@@ -126,54 +123,65 @@ export async function createChallenge(): Promise<Challenge | { error: string }> 
     const token = seal({ t: "ch", n: nonce, x, y, iat: now, exp: now + CHALLENGE_TTL_MS });
     if (!token) return { error: "CAPTCHA is not configured. Please contact the administrator." };
 
-    const sharp = (await import("sharp")).default;
-    const file = BACKGROUNDS[rand(0, BACKGROUNDS.length - 1)];
-    const source = await readFile(path.join(process.cwd(), "public", file));
+    const [c0, c1, c2, c3, accent] = PALETTES[rand(0, PALETTES.length - 1)];
+    const sunX = rand(30, CAPTCHA_WIDTH - 30);
+    const sunY = rand(22, 62);
+    const hill1Y = rand(82, 108);
+    const hill2Y = rand(104, 130);
+    const c1X = rand(55, 115);
+    const c2X = rand(190, 265);
+    const dot1X = rand(24, 90);
+    const dot2X = rand(140, 220);
+    const dot3X = rand(240, 300);
 
-    // Random crop/flip so the same photo never produces the same picture twice.
-    let base = sharp(source).resize(CAPTCHA_WIDTH, CAPTCHA_HEIGHT, {
-        fit: "cover",
-        position: ["centre", "north", "south", "west", "east"][rand(0, 4)] as string,
-    });
-    if (rand(0, 1)) base = base.flop();
-    const baseBuf = await base.removeAlpha().toBuffer();
+    const sceneContent = `
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c0}"/>
+          <stop offset="55%" stop-color="${c1}"/>
+          <stop offset="100%" stop-color="${c2}"/>
+        </linearGradient>
+        <linearGradient id="hillA" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${c3}" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="${c0}" stop-opacity="0.95"/>
+        </linearGradient>
+      </defs>
+      <rect width="${CAPTCHA_WIDTH}" height="${CAPTCHA_HEIGHT}" fill="url(#sky)"/>
+      <circle cx="${sunX}" cy="${sunY}" r="22" fill="${accent}" opacity="0.88"/>
+      <circle cx="${sunX}" cy="${sunY}" r="34" fill="${accent}" opacity="0.18"/>
+      <path d="M0,${hill1Y} Q${c1X},${hill1Y - 34} ${Math.round(CAPTCHA_WIDTH * 0.55)},${hill1Y - 6} T${CAPTCHA_WIDTH},${hill1Y - 12} L${CAPTCHA_WIDTH},${CAPTCHA_HEIGHT} L0,${CAPTCHA_HEIGHT} Z" fill="url(#hillA)"/>
+      <path d="M0,${hill2Y} Q${c2X},${hill2Y - 28} ${CAPTCHA_WIDTH},${hill2Y - 4} L${CAPTCHA_WIDTH},${CAPTCHA_HEIGHT} L0,${CAPTCHA_HEIGHT} Z" fill="${c0}" opacity="0.72"/>
+      <circle cx="${dot1X}" cy="${rand(24, 136)}" r="${rand(7, 14)}" fill="#ffffff" opacity="0.14"/>
+      <circle cx="${dot2X}" cy="${rand(24, 136)}" r="${rand(9, 16)}" fill="${accent}" opacity="0.22"/>
+      <circle cx="${dot3X}" cy="${rand(24, 136)}" r="${rand(6, 13)}" fill="#ffffff" opacity="0.18"/>
+      <path d="M0,${rand(40, 120)} Q160,${rand(10, 150)} ${CAPTCHA_WIDTH},${rand(30, 130)}" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2"/>
+    `;
 
-    const holeSvg = Buffer.from(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${PIECE_SIZE}" height="${PIECE_SIZE}">
-           <path d="${PIECE_PATH}" fill="rgba(0,0,0,0.55)" stroke="rgba(255,255,255,0.85)" stroke-width="1.5"/>
-         </svg>`
-    );
-    const maskSvg = Buffer.from(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${PIECE_SIZE}" height="${PIECE_SIZE}">
-           <path d="${PIECE_PATH}" fill="#fff"/>
-         </svg>`
-    );
-    const outlineSvg = Buffer.from(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${PIECE_SIZE}" height="${PIECE_SIZE}">
-           <path d="${PIECE_PATH}" fill="none" stroke="rgba(255,255,255,0.95)" stroke-width="1.5"/>
-         </svg>`
-    );
+    const bgSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${CAPTCHA_WIDTH}" height="${CAPTCHA_HEIGHT}" viewBox="0 0 ${CAPTCHA_WIDTH} ${CAPTCHA_HEIGHT}">
+      ${sceneContent}
+      <g transform="translate(${x},${y})">
+        <path d="${PIECE_PATH}" fill="rgba(0,0,0,0.58)" stroke="rgba(255,255,255,0.9)" stroke-width="1.6"/>
+      </g>
+    </svg>`;
 
-    const bgJpeg = await sharp(baseBuf)
-        .composite([{ input: holeSvg, left: x, top: y }])
-        .jpeg({ quality: 82 })
-        .toBuffer();
-
-    const cut = await sharp(baseBuf)
-        .extract({ left: x, top: y, width: PIECE_SIZE, height: PIECE_SIZE })
-        .ensureAlpha()
-        .composite([{ input: maskSvg, blend: "dest-in" }])
-        .png()
-        .toBuffer();
-    const piecePng = await sharp(cut)
-        .composite([{ input: outlineSvg }])
-        .png()
-        .toBuffer();
+    const pieceSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${PIECE_SIZE}" height="${PIECE_SIZE}" viewBox="0 0 ${PIECE_SIZE} ${PIECE_SIZE}">
+      <defs>
+        <clipPath id="pieceClip">
+          <path d="${PIECE_PATH}"/>
+        </clipPath>
+      </defs>
+      <g clip-path="url(#pieceClip)">
+        <g transform="translate(${-x},${-y})">
+          ${sceneContent}
+        </g>
+      </g>
+      <path d="${PIECE_PATH}" fill="none" stroke="rgba(255,255,255,0.95)" stroke-width="1.6"/>
+    </svg>`;
 
     return {
         token,
-        background: `data:image/jpeg;base64,${bgJpeg.toString("base64")}`,
-        piece: `data:image/png;base64,${piecePng.toString("base64")}`,
+        background: `data:image/svg+xml;base64,${Buffer.from(bgSvg, "utf8").toString("base64")}`,
+        piece: `data:image/svg+xml;base64,${Buffer.from(pieceSvg, "utf8").toString("base64")}`,
         width: CAPTCHA_WIDTH,
         height: CAPTCHA_HEIGHT,
         pieceSize: PIECE_SIZE,

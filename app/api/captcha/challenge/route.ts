@@ -7,8 +7,8 @@ export const dynamic = "force-dynamic";
 
 export async function POST() {
     try {
-        const ip = await getClientIp();
-        const limit = await isRateLimited(`cap:new:${ip}`, 40, 10 * 60 * 1000);
+        const ip = await getClientIp().catch(() => "unknown");
+        const limit = await isRateLimited(`cap:new:${ip}`, 40, 10 * 60 * 1000).catch(() => ({ success: true }));
         if (!limit.success) {
             return NextResponse.json({ error: "Too many requests. Please wait a few minutes." }, { status: 429 });
         }
