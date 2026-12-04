@@ -2007,7 +2007,6 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                 barangays={barangays}
                 themeColor={themeColor}
             />
-            <script dangerouslySetInnerHTML={{ __html: inlineNavbarScrollScript }} />
         </motion.header>
     );
 }
