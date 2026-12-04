@@ -4,7 +4,12 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { useRouter, usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Search, X, CornerDownLeft, ArrowRight } from "lucide-react";
+import {
+    Search, X, CornerDownLeft, ArrowRight,
+    FileText, Building2, Hammer, FileCheck, Shield, AlertTriangle, CreditCard,
+    Activity, ShieldAlert, Info, Briefcase, PhoneCall, Truck, Compass,
+    Newspaper, Scale, User, Archive, Siren,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type SearchItem = {
@@ -52,6 +57,44 @@ const SEARCH_ITEMS: SearchItem[] = [
     { name: "My Appointments", href: "/user/appointment", desc: "Your scheduled appointments", group: "Account", authOnly: true, keywords: "schedule booking" },
     { name: "My Reports", href: "/user/reports", desc: "Reports you have submitted", group: "Account", authOnly: true, keywords: "incident history" },
 ];
+
+// Icon + colour per result (same palette as the navbar dropdowns)
+const ITEM_ICONS: Record<string, { icon: React.ComponentType<{ className?: string }>; color: string }> = {
+    "/user/services/civil-registry": { icon: FileText, color: "text-blue-500 bg-blue-500/10" },
+    "/user/services/business-permit-appointment": { icon: Building2, color: "text-cyan-500 bg-cyan-500/10" },
+    "/user/services/building-permit": { icon: Hammer, color: "text-amber-500 bg-amber-500/10" },
+    "/user/services/occupancy": { icon: FileCheck, color: "text-cyan-500 bg-cyan-500/10" },
+    "/user/services/fencing-permit": { icon: Shield, color: "text-cyan-500 bg-cyan-500/10" },
+    "/user/services/demolition-permit": { icon: AlertTriangle, color: "text-rose-500 bg-rose-500/10" },
+    "/user/services/cedula-appointment": { icon: CreditCard, color: "text-indigo-500 bg-indigo-500/10" },
+    "/user/services/rpt-appointment": { icon: Building2, color: "text-purple-500 bg-purple-500/10" },
+    "/user/services/rural-health-unit": { icon: Activity, color: "text-rose-500 bg-rose-500/10" },
+    "/poso/portal": { icon: ShieldAlert, color: "text-cyan-500 bg-cyan-500/10" },
+    "/about": { icon: Info, color: "text-slate-500 bg-slate-500/10" },
+    "/user/citizens-charter": { icon: FileText, color: "text-emerald-500 bg-emerald-500/10" },
+    "/#services": { icon: Briefcase, color: "text-blue-500 bg-blue-500/10" },
+    "/#careers": { icon: Briefcase, color: "text-violet-500 bg-violet-500/10" },
+    "/#hotlines": { icon: PhoneCall, color: "text-rose-500 bg-rose-500/10" },
+    "/#reports": { icon: AlertTriangle, color: "text-red-500 bg-red-500/10" },
+    "/#ambulance": { icon: Truck, color: "text-amber-500 bg-amber-500/10" },
+    "/road-advisory/local": { icon: Compass, color: "text-amber-500 bg-amber-500/10" },
+    "/#news": { icon: Newspaper, color: "text-blue-500 bg-blue-500/10" },
+    "/#ordinances": { icon: Scale, color: "text-purple-500 bg-purple-500/10" },
+    "/user/resident-profile": { icon: User, color: "text-slate-500 bg-slate-500/10" },
+    "/user/services/requests": { icon: FileText, color: "text-blue-500 bg-blue-500/10" },
+    "/user/appointment": { icon: Activity, color: "text-rose-500 bg-rose-500/10" },
+    "/user/reports": { icon: Archive, color: "text-amber-500 bg-amber-500/10" },
+};
+
+function ItemIcon({ item }: { item: SearchItem }) {
+    const entry = ITEM_ICONS[item.href] ?? { icon: Siren, color: "text-slate-500 bg-slate-500/10" };
+    const Icon = entry.icon;
+    return (
+        <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm", entry.color)}>
+            <Icon className="w-5 h-5" />
+        </div>
+    );
+}
 
 const GROUP_ORDER: SearchItem["group"][] = ["Services", "Pages", "Emergency", "Updates", "Account"];
 
@@ -246,6 +289,8 @@ export function NavSearch({ themeColor, className }: NavSearchProps) {
                                                             isActive ? "bg-slate-100 dark:bg-white/10" : "hover:bg-slate-50 dark:hover:bg-white/5"
                                                         )}
                                                     >
+                                                        <div className="flex items-center gap-3 min-w-0">
+                                                        <ItemIcon item={item} />
                                                         <div className="flex flex-col min-w-0">
                                                             <span
                                                                 className="text-xs font-black uppercase tracking-wider truncate"
@@ -256,6 +301,7 @@ export function NavSearch({ themeColor, className }: NavSearchProps) {
                                                             <span className="text-[10px] text-slate-400 font-semibold truncate mt-0.5">
                                                                 {item.desc}
                                                             </span>
+                                                        </div>
                                                         </div>
                                                         <ArrowRight
                                                             className={cn("w-4 h-4 shrink-0 transition-opacity", isActive ? "opacity-100" : "opacity-0")}
