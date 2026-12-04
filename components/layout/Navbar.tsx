@@ -11,7 +11,7 @@ import {
     Compass, MapPin, Globe, Activity, Archive,
     Building2, Hammer, CreditCard, FileText, User,
     AlertTriangle, Siren, Truck, Scale, FileCheck, HardHat, ShieldAlert,
-    Home, Share2, BarChart3, BookOpen, HelpCircle, CalendarDays, Church, Shovel, Zap
+    Share2, BarChart3, BookOpen, HelpCircle, CalendarDays, Church, Shovel, Zap
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
