@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { ForgotPasswordSchema } from "@/lib/validation";
 import { requestPasswordReset } from "@/app/auth/actions";
 import { z } from "zod";
+import { SliderCaptchaModal, CAPTCHA_ENABLED } from "@/components/auth/SliderCaptchaModal";
 
 type FormValues = z.infer<typeof ForgotPasswordSchema>;
 
@@ -25,6 +26,8 @@ export function ForgotPasswordForm({ themeColor = "#0038a8" }: ForgotPasswordFor
     const [submittedEmail, setSubmittedEmail] = React.useState("");
     const [isEmailFocused, setIsEmailFocused] = React.useState(false);
     const [cooldown, setCooldown] = React.useState(0);
+    // "submit" = first request from the form, "resend" = the Send Again button.
+    const [captchaFor, setCaptchaFor] = React.useState<null | { email: string; mode: "submit" | "resend" }>(null);
 
     React.useEffect(() => {
         if (cooldown > 0) {
@@ -38,9 +41,13 @@ export function ForgotPasswordForm({ themeColor = "#0038a8" }: ForgotPasswordFor
         defaultValues: { email: "" },
     });
 
-    const onSubmit = async (data: FormValues) => {
+    const onSubmit = async (data: FormValues, captchaPass?: string) => {
+        if (CAPTCHA_ENABLED && !captchaPass) {
+            setCaptchaFor({ email: data.email.trim().toLowerCase(), mode: "submit" });
+            return;
+        }
         try {
-            const result = await requestPasswordReset(data.email);
+            const result = await requestPasswordReset(data.email, captchaPass ?? null);
             if (!result.success && result.error) {
                 toast.error(result.error);
                 return;
@@ -52,6 +59,37 @@ export function ForgotPasswordForm({ themeColor = "#0038a8" }: ForgotPasswordFor
             toast.error("An unexpected error occurred. Please try again.");
         }
     };
+
+    const doResend = async (captchaPass?: string) => {
+        const toastId = toast.loading("Resending reset link...");
+        try {
+            const result = await requestPasswordReset(submittedEmail, captchaPass ?? null);
+            if (!result.success && result.error) {
+                toast.error(result.error, { id: toastId });
+                return;
+            }
+            toast.success("Reset link sent successfully!", { id: toastId });
+            setCooldown(60);
+        } catch {
+            toast.error("An unexpected error occurred. Please try again.", { id: toastId });
+        }
+    };
+
+    const captchaModal = (
+        <SliderCaptchaModal
+            open={!!captchaFor}
+            subject={captchaFor?.email ?? ""}
+            actionLabel="Resetting password for"
+            themeColor={themeColor}
+            onClose={() => setCaptchaFor(null)}
+            onSolved={(pass) => {
+                const mode = captchaFor?.mode;
+                setCaptchaFor(null);
+                if (mode === "submit") void onSubmit(form.getValues(), pass);
+                else if (mode === "resend") void doResend(pass);
+            }}
+        />
+    );
 
     if (isSubmitted) {
         return (
@@ -92,20 +130,13 @@ export function ForgotPasswordForm({ themeColor = "#0038a8" }: ForgotPasswordFor
                         className={`w-full h-12 rounded-2xl font-black uppercase tracking-tighter text-sm border-2 transition-all ${cooldown > 0 ? "opacity-50 cursor-not-allowed" : "hover:bg-slate-50 dark:hover:bg-white/5 active:scale-[0.98]"}`}
                         style={{ borderColor: themeColor, color: themeColor }}
                         disabled={cooldown > 0}
-                        onClick={async () => {
+                        onClick={() => {
                             if (cooldown > 0) return;
-                            const toastId = toast.loading("Resending reset link...");
-                            try {
-                                const result = await requestPasswordReset(submittedEmail);
-                                if (!result.success && result.error) {
-                                    toast.error(result.error, { id: toastId });
-                                    return;
-                                }
-                                toast.success("Reset link sent successfully!", { id: toastId });
-                                setCooldown(60);
-                            } catch {
-                                toast.error("An unexpected error occurred. Please try again.", { id: toastId });
+                            if (CAPTCHA_ENABLED) {
+                                setCaptchaFor({ email: submittedEmail.trim().toLowerCase(), mode: "resend" });
+                                return;
                             }
+                            void doResend();
                         }}
                     >
                         {cooldown > 0 ? `Send Again (${cooldown}s)` : "Send Again"}
@@ -118,6 +149,7 @@ export function ForgotPasswordForm({ themeColor = "#0038a8" }: ForgotPasswordFor
                         Back to Login
                     </Link>
                 </div>
+                {captchaModal}
             </div>
         );
     }
@@ -133,7 +165,7 @@ export function ForgotPasswordForm({ themeColor = "#0038a8" }: ForgotPasswordFor
                 </p>
             </div>
 
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={form.handleSubmit((values) => onSubmit(values))} className="space-y-6">
                 <div className="space-y-2">
                     <Label
                         htmlFor="forgot-email"
@@ -195,6 +227,7 @@ export function ForgotPasswordForm({ themeColor = "#0038a8" }: ForgotPasswordFor
                     Back to Login
                 </Link>
             </div>
+            {captchaModal}
         </div>
     );
 }

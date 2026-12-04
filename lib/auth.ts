@@ -4,6 +4,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/db/prisma";
 import { isRateLimited, getClientIp } from "@/lib/rate-limit";
+import { verifyCaptcha } from "@/lib/captcha";
 
 export const authOptions: NextAuthOptions = {
     adapter: PrismaAdapter(prisma),
@@ -13,6 +14,7 @@ export const authOptions: NextAuthOptions = {
             credentials: {
                 email: { label: "Email", type: "email" },
                 password: { label: "Password", type: "password" },
+                captchaToken: { label: "CAPTCHA", type: "text" },
             },
             async authorize(credentials) {
                 if (!credentials?.email || !credentials?.password) {
@@ -20,6 +22,13 @@ export const authOptions: NextAuthOptions = {
                 }
 
                 const ip = await getClientIp();
+
+                // CAPTCHA first: reject bots before touching the database or bcrypt.
+                const captcha = await verifyCaptcha(credentials.captchaToken, credentials.email.trim().toLowerCase(), ip);
+                if (!captcha.success) {
+                    throw new Error("CAPTCHA_FAILED");
+                }
+
                 const emailClean = credentials.email.trim().toLowerCase();
                 const limitKey = `login:fail:${emailClean}:${ip}`;
 

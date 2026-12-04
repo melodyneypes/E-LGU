@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { AuthTransitionContext } from "@/components/shared/AuthLayout";
 import { sendOTP } from "@/app/auth/actions";
 import { getPostLoginDestination } from "@/lib/auth/post-login-destination";
+import { SliderCaptchaModal, CAPTCHA_ENABLED } from "@/components/auth/SliderCaptchaModal";
 
 const loginSchema = z.object({
     email: z.string().email("Invalid email address"),
@@ -48,6 +49,9 @@ export function LoginForm({ themeColor = "#0038a8", isMaintenanceActive = false 
     const { triggerLeave } = React.useContext(AuthTransitionContext);
     const [showPassword, setShowPassword] = React.useState(false);
     const [isLoggingIn, setIsLoggingIn] = React.useState(false);
+    const [captchaOpen, setCaptchaOpen] = React.useState(false);
+    const [captchaSubject, setCaptchaSubject] = React.useState("");
+    const pendingLoginRef = React.useRef<LoginFormValues | null>(null);
     const router = useRouter();
     const searchParams = useSearchParams();
     const callbackUrl = searchParams.get("callbackUrl");
@@ -300,7 +304,7 @@ export function LoginForm({ themeColor = "#0038a8", isMaintenanceActive = false 
         }
     }, []);
 
-    const onSubmit = React.useCallback(async (data: LoginFormValues) => {
+    const onSubmit = React.useCallback(async (data: LoginFormValues, captchaPass?: string) => {
         setIsLoggingIn(true);
         const normalizedEmail = data.email.trim().toLowerCase();
 
@@ -338,6 +342,16 @@ export function LoginForm({ themeColor = "#0038a8", isMaintenanceActive = false 
             return;
         }
 
+        // Puzzle CAPTCHA: all local checks above passed, so ask the person to solve it now.
+        // When they do, the modal calls onSubmit again with the one-time pass token.
+        if (CAPTCHA_ENABLED && !captchaPass) {
+            pendingLoginRef.current = data;
+            setCaptchaSubject(normalizedEmail);
+            setCaptchaOpen(true);
+            setIsLoggingIn(false);
+            return;
+        }
+
         try {
             if (typeof window !== "undefined") {
                 sessionStorage.setItem("logging_in_otp", "true");
@@ -346,12 +360,23 @@ export function LoginForm({ themeColor = "#0038a8", isMaintenanceActive = false 
             const result = await signIn("credentials", {
                 email: data.email,
                 password: data.password,
+                captchaToken: captchaPass ?? "",
                 redirect: false,
             });
+
+            // The pass token is single-use: the next attempt opens a fresh puzzle.
+            pendingLoginRef.current = null;
 
             if (result?.error) {
                 if (typeof window !== "undefined") {
                     sessionStorage.removeItem("logging_in_otp");
+                }
+
+                // CAPTCHA problems are not wrong-password attempts: don't count them toward lockout.
+                if (result.error.includes("CAPTCHA")) {
+                    toast.error("CAPTCHA verification failed. Please try again.");
+                    setIsLoggingIn(false);
+                    return;
                 }
 
                 // Check for Market Vendor role restriction
@@ -672,7 +697,7 @@ export function LoginForm({ themeColor = "#0038a8", isMaintenanceActive = false 
                     </div>
                 )}
 
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <form onSubmit={form.handleSubmit((values) => onSubmit(values))} className="space-y-6">
                     <div className="space-y-2 text-left">
                         <Label htmlFor="login-email" className="text-slate-700 dark:text-slate-300 font-bold uppercase text-[10px] tracking-widest">Email Address</Label>
                         <div className="relative">
@@ -777,6 +802,20 @@ export function LoginForm({ themeColor = "#0038a8", isMaintenanceActive = false 
                 </div>
             </div>
 
+            <SliderCaptchaModal
+                open={captchaOpen}
+                subject={captchaSubject}
+                themeColor={themeColor}
+                onClose={() => {
+                    setCaptchaOpen(false);
+                    pendingLoginRef.current = null;
+                }}
+                onSolved={(pass) => {
+                    setCaptchaOpen(false);
+                    const pending = pendingLoginRef.current;
+                    if (pending) void onSubmit(pending, pass);
+                }}
+            />
         </>
     );
 }

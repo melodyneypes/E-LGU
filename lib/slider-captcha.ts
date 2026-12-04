@@ -1,0 +1,227 @@
+import crypto from "node:crypto";
+import path from "node:path";
+import { readFile } from "node:fs/promises";
+import prisma from "@/lib/db/prisma";
+import { isRateLimited } from "@/lib/rate-limit";
+
+/**
+ * Self-hosted "slide to align the puzzle piece" CAPTCHA (no third-party service).
+ *
+ * How it works
+ *  1. /api/captcha/challenge picks a background, chooses a secret hole position,
+ *     renders (with sharp) a background that has the hole cut out + a separate
+ *     puzzle-piece PNG, and returns them with a sealed (AES-256-GCM) challenge
+ *     token. The hole position is only inside the encrypted token and the pixels.
+ *  2. /api/captcha/verify checks the slider position against the token
+ *     (max 3 attempts per challenge) and, on success, returns a short-lived
+ *     "pass" token that is bound to the e-mail being signed in.
+ *  3. The pass token is checked (and consumed, single use) on the server by
+ *     lib/captcha.ts -> verifyCaptcha() inside NextAuth authorize() and the
+ *     password-reset action.
+ */
+
+export const CAPTCHA_WIDTH = 320;
+export const CAPTCHA_HEIGHT = 160;
+export const PIECE_SIZE = 56;
+export const MAX_ATTEMPTS = 3;
+const TOLERANCE_PX = 6; // how close (in image pixels) the piece must be to the hole
+const CHALLENGE_TTL_MS = 3 * 60 * 1000;
+const PASS_TTL_MS = 2 * 60 * 1000;
+const MIN_SOLVE_MS = 700; // a human cannot read + drag faster than this
+
+// Photos already shipped in /public. Add more here any time.
+const BACKGROUNDS = [
+    "images/discovery/eco-park-town-plaza.webp",
+    "images/discovery/lodge-patio.webp",
+    "images/projects/evacuation-civic-center.webp",
+    "images/projects/solar-street-lighting.webp",
+];
+
+// Jigsaw outline inside a 56x56 box (flat left/bottom, knobs on top and right).
+const PIECE_PATH =
+    "M8,12 H20 A6,6 0 1 1 32,12 H44 V24 A6,6 0 1 1 44,36 V48 H8 Z";
+
+/* ----------------------------- sealed tokens ----------------------------- */
+
+function getSecret(): string | null {
+    const s = process.env.CAPTCHA_SECRET || process.env.NEXTAUTH_SECRET;
+    if (s) return s;
+    if (process.env.NODE_ENV !== "production") return "dev-only-captcha-secret-change-me";
+    return null;
+}
+
+function getKey(): Buffer | null {
+    const secret = getSecret();
+    if (!secret) return null;
+    return crypto.createHash("sha256").update(`elgu-slider-captcha:${secret}`).digest();
+}
+
+type ChallengePayload = { t: "ch"; n: string; x: number; y: number; iat: number; exp: number };
+type PassPayload = { t: "pass"; n: string; s: string; exp: number };
+
+function seal(payload: ChallengePayload | PassPayload): string | null {
+    const key = getKey();
+    if (!key) return null;
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+    const enc = Buffer.concat([cipher.update(JSON.stringify(payload), "utf8"), cipher.final()]);
+    return Buffer.concat([iv, cipher.getAuthTag(), enc]).toString("base64url");
+}
+
+function unseal<T extends ChallengePayload | PassPayload>(token: unknown, type: T["t"]): T | null {
+    const key = getKey();
+    if (!key || typeof token !== "string" || token.length < 40 || token.length > 2000) return null;
+    try {
+        const raw = Buffer.from(token, "base64url");
+        const iv = raw.subarray(0, 12);
+        const tag = raw.subarray(12, 28);
+        const enc = raw.subarray(28);
+        const decipher = crypto.createDecipheriv("aes-256-gcm", key, iv);
+        decipher.setAuthTag(tag);
+        const json = Buffer.concat([decipher.update(enc), decipher.final()]).toString("utf8");
+        const payload = JSON.parse(json) as T;
+        if (payload.t !== type || typeof payload.exp !== "number" || payload.exp < Date.now()) return null;
+        return payload;
+    } catch {
+        return null;
+    }
+}
+
+/** Marks a key as used. Returns false if it was already used (replay). */
+async function consumeOnce(key: string, ttlMs: number): Promise<boolean> {
+    try {
+        await prisma.rateLimit.create({
+            data: { key, attempts: 1, expiresAt: new Date(Date.now() + ttlMs) },
+        });
+        return true;
+    } catch {
+        return false; // unique violation = already used
+    }
+}
+
+export function normalizeSubject(subject: unknown): string {
+    return typeof subject === "string" ? subject.trim().toLowerCase().slice(0, 254) : "";
+}
+
+/* ------------------------------ image render ------------------------------ */
+
+const rand = (min: number, max: number) => crypto.randomInt(min, max + 1);
+
+export type Challenge = {
+    token: string;
+    background: string; // data URL (jpeg) with the hole
+    piece: string; // data URL (png)
+    width: number;
+    height: number;
+    pieceSize: number;
+    y: number; // top of the piece (same as the hole) in image pixels
+};
+
+export async function createChallenge(): Promise<Challenge | { error: string }> {
+    const nonce = crypto.randomBytes(12).toString("hex");
+    const x = rand(110, CAPTCHA_WIDTH - PIECE_SIZE - 14);
+    const y = rand(18, CAPTCHA_HEIGHT - PIECE_SIZE - 18);
+    const now = Date.now();
+
+    const token = seal({ t: "ch", n: nonce, x, y, iat: now, exp: now + CHALLENGE_TTL_MS });
+    if (!token) return { error: "CAPTCHA is not configured. Please contact the administrator." };
+
+    const sharp = (await import("sharp")).default;
+    const file = BACKGROUNDS[rand(0, BACKGROUNDS.length - 1)];
+    const source = await readFile(path.join(process.cwd(), "public", file));
+
+    // Random crop/flip so the same photo never produces the same picture twice.
+    let base = sharp(source).resize(CAPTCHA_WIDTH, CAPTCHA_HEIGHT, {
+        fit: "cover",
+        position: ["centre", "north", "south", "west", "east"][rand(0, 4)] as string,
+    });
+    if (rand(0, 1)) base = base.flop();
+    const baseBuf = await base.removeAlpha().toBuffer();
+
+    const holeSvg = Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${PIECE_SIZE}" height="${PIECE_SIZE}">
+           <path d="${PIECE_PATH}" fill="rgba(0,0,0,0.55)" stroke="rgba(255,255,255,0.85)" stroke-width="1.5"/>
+         </svg>`
+    );
+    const maskSvg = Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${PIECE_SIZE}" height="${PIECE_SIZE}">
+           <path d="${PIECE_PATH}" fill="#fff"/>
+         </svg>`
+    );
+    const outlineSvg = Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${PIECE_SIZE}" height="${PIECE_SIZE}">
+           <path d="${PIECE_PATH}" fill="none" stroke="rgba(255,255,255,0.95)" stroke-width="1.5"/>
+         </svg>`
+    );
+
+    const bgJpeg = await sharp(baseBuf)
+        .composite([{ input: holeSvg, left: x, top: y }])
+        .jpeg({ quality: 82 })
+        .toBuffer();
+
+    const cut = await sharp(baseBuf)
+        .extract({ left: x, top: y, width: PIECE_SIZE, height: PIECE_SIZE })
+        .ensureAlpha()
+        .composite([{ input: maskSvg, blend: "dest-in" }])
+        .png()
+        .toBuffer();
+    const piecePng = await sharp(cut)
+        .composite([{ input: outlineSvg }])
+        .png()
+        .toBuffer();
+
+    return {
+        token,
+        background: `data:image/jpeg;base64,${bgJpeg.toString("base64")}`,
+        piece: `data:image/png;base64,${piecePng.toString("base64")}`,
+        width: CAPTCHA_WIDTH,
+        height: CAPTCHA_HEIGHT,
+        pieceSize: PIECE_SIZE,
+        y,
+    };
+}
+
+/* -------------------------------- verifying -------------------------------- */
+
+export type VerifyResult =
+    | { ok: true; pass: string }
+    | { ok: false; reason: "invalid" | "expired" | "locked" | "wrong" | "too_fast" | "config"; attemptsLeft: number };
+
+export async function verifyAttempt(input: {
+    token: unknown;
+    x: unknown;
+    subject: unknown;
+}): Promise<VerifyResult> {
+    if (!getKey()) return { ok: false, reason: "config", attemptsLeft: 0 };
+
+    const challenge = unseal<ChallengePayload>(input.token, "ch");
+    const subject = normalizeSubject(input.subject);
+    const x = typeof input.x === "number" && Number.isFinite(input.x) ? input.x : NaN;
+    if (!challenge || !subject || Number.isNaN(x)) return { ok: false, reason: "invalid", attemptsLeft: 0 };
+
+    // Max 3 tries per puzzle (counted before checking so retries cannot be brute-forced).
+    const limit = await isRateLimited(`cap:att:${challenge.n}`, MAX_ATTEMPTS, CHALLENGE_TTL_MS);
+    if (!limit.success) return { ok: false, reason: "locked", attemptsLeft: 0 };
+
+    const tooFast = Date.now() - challenge.iat < MIN_SOLVE_MS;
+    const correct = Math.abs(x - challenge.x) <= TOLERANCE_PX;
+    if (tooFast) return { ok: false, reason: "too_fast", attemptsLeft: limit.remaining };
+    if (!correct) return { ok: false, reason: "wrong", attemptsLeft: limit.remaining };
+
+    // A solved puzzle can mint exactly one pass.
+    if (!(await consumeOnce(`cap:solved:${challenge.n}`, CHALLENGE_TTL_MS))) {
+        return { ok: false, reason: "invalid", attemptsLeft: 0 };
+    }
+
+    const pass = seal({ t: "pass", n: challenge.n, s: subject, exp: Date.now() + PASS_TTL_MS });
+    if (!pass) return { ok: false, reason: "config", attemptsLeft: 0 };
+    return { ok: true, pass };
+}
+
+/** Validates and consumes a pass token for the given subject (e-mail). Single use. */
+export async function consumePass(pass: unknown, subject: unknown): Promise<"ok" | "invalid" | "config"> {
+    if (!getKey()) return "config";
+    const payload = unseal<PassPayload>(pass, "pass");
+    if (!payload || payload.s !== normalizeSubject(subject)) return "invalid";
+    return (await consumeOnce(`cap:pass:${payload.n}`, PASS_TTL_MS + 60_000)) ? "ok" : "invalid";
+}
