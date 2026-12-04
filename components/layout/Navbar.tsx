@@ -24,6 +24,9 @@ import { getTransactionTypes } from "@/app/admin/transactions/actions";
 import lguConfig from "@/config/lgu.config.json";
 import { configuredBarangays } from "@/lib/utils/lgu";
 import { NavSearch } from "@/components/layout/NavSearch";
+import { useT } from "@/components/providers/LanguageProvider";
+import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
+import { isAvailable, LANGUAGES } from "@/lib/i18n";
 
 interface NavbarProps {
     logoUrl?: string;
@@ -56,6 +59,12 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
     const [isAboutHovered, setIsAboutHovered] = React.useState(false);
     const [isMobileAboutOpen, setIsMobileAboutOpen] = React.useState(false);
     const { selectedBarangay } = useBarangay();
+    const { t, lang, setLang } = useT();
+    const cycleLanguage = () => {
+        const options = LANGUAGES.filter((option) => isAvailable(option.code));
+        const next = (options.findIndex((option) => option.code === lang) + 1) % options.length;
+        setLang(options[next].code);
+    };
     const { scrollY } = useScroll();
     const isTransparentNavPage = pathname === "/";
 
@@ -580,7 +589,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
         });
         var labels = document.querySelectorAll("[data-theme-label]");
         labels.forEach(function(el) {
-            el.textContent = isDarkNow ? "Dark Mode" : "Light Mode";
+            el.textContent = el.getAttribute(isDarkNow ? "data-label-dark" : "data-label-light");
         });
     }
 
@@ -694,7 +703,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                             style={{ opacity: useTransform(scrollY, [0, 80], [0.7, 0.4]) }}
                             className="text-[7px] sm:text-[10px] uppercase font-bold tracking-[0.2em] mt-0.5 hidden sm:block text-slate-400 dark:text-slate-500"
                         >
-                            Smart Municipality
+                            {t("Smart Municipality")}
                         </motion.span>
                     </div>
                 </Link>
@@ -716,7 +725,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                             <MapPin className="w-3.5 h-3.5" />
                         </motion.span>
                         <div className="flex flex-col items-start leading-none">
-                            <span className="text-[8px] font-black uppercase text-slate-400 tracking-wider">Jurisdiction</span>
+                            <span className="text-[8px] font-black uppercase text-slate-400 tracking-wider">{t("Jurisdiction")}</span>
                             <motion.span
                                 className={cn(
                                     "text-[10px] xl:text-[11px] font-bold uppercase tracking-wider transition-colors",
@@ -724,7 +733,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                 )}
                                 style={selectedBarangay !== "All" ? { color: themeColor } : undefined}
                             >
-                                {selectedBarangay === "All" ? "All Barangays" : selectedBarangay}
+                                {selectedBarangay === "All" ? t("All Barangays") : selectedBarangay}
                             </motion.span>
                         </div>
                     </button>
@@ -770,7 +779,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                                 )}
                                             />
                                             <span>
-                                                {link.name}
+                                                {t(link.name)}
                                             </span>
                                             <ChevronDown className="w-3 h-3 text-slate-400 transition-transform duration-355 group-hover/about:rotate-180" />
                                         </motion.div>
@@ -853,7 +862,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                                 )}
                                             />
                                             <span>
-                                                {link.name}
+                                                {t(link.name)}
                                             </span>
                                             <ChevronDown className="w-3 h-3 text-slate-400 transition-transform duration-355 group-hover/services:rotate-180" />
                                         </motion.div>
@@ -1024,7 +1033,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                                 )}
                                             />
                                             <span>
-                                                {link.name}
+                                                {t(link.name)}
                                             </span>
                                             <ChevronDown className="w-3 h-3 text-slate-400 transition-transform duration-355 group-hover/emergency:rotate-180" />
                                         </motion.div>
@@ -1109,7 +1118,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                                 )}
                                             />
                                             <span>
-                                                {link.name}
+                                                {t(link.name)}
                                             </span>
                                             <ChevronDown className="w-3 h-3 text-slate-400 transition-transform duration-355 group-hover/updates:rotate-180" />
                                         </motion.div>
@@ -1188,7 +1197,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                         )}
                                     />
                                     <span className="group-hover:opacity-80 transition-opacity">
-                                        {link.name}
+                                        {t(link.name)}
                                     </span>
                                 </motion.div>
                                 {/* Active bottom indicator */}
@@ -1256,7 +1265,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                                     {userName.charAt(0)}
                                                 </div>
                                                 <div className="flex flex-col overflow-hidden">
-                                                    <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Authenticated</span>
+                                                    <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">{t("Authenticated")}</span>
                                                     <span className="text-sm font-bold text-slate-900 dark:text-white truncate">{userName}</span>
                                                     <span className="text-[10px] text-slate-400 truncate">{userEmail}</span>
                                                 </div>
@@ -1270,8 +1279,8 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                                 <div className="flex items-center gap-3">
                                                     <Moon data-theme-icon="sun" className="w-4 h-4 text-slate-400 hidden dark:block" />
                                                     <Sun data-theme-icon="moon" className="w-4 h-4 text-slate-400 block dark:hidden" />
-                                                    <span data-theme-label="true" className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                                        {isDark ? "Dark Mode" : "Light Mode"}
+                                                    <span data-theme-label="true" data-label-dark={t("Dark Mode")} data-label-light={t("Light Mode")} className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                                                        {isDark ? t("Dark Mode") : t("Light Mode")}
                                                     </span>
                                                 </div>
                                                 {/* Toggle Switch */}
@@ -1296,6 +1305,10 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
 
                                             <div className="h-px bg-slate-100 dark:bg-white/5 mx-3 my-1" />
 
+                                            <LanguageSwitcher themeColor={themeColor} />
+
+                                            <div className="h-px bg-slate-100 dark:bg-white/5 mx-3 my-1" />
+
                                             {/* My Profile */}
                                             <Link
                                                 href="/user/resident-profile"
@@ -1313,7 +1326,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                                     className="text-sm font-semibold text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white transition-colors"
                                                     style={{ color: isLinkActive("/user/resident-profile") ? themeColor : undefined }}
                                                 >
-                                                    My Profile
+                                                    {t("My Profile")}
                                                 </span>
                                                 {isLinkActive("/user/resident-profile") && (
                                                     <div className="ml-auto w-1.5 h-1.5 rounded-full" style={{ backgroundColor: themeColor }} />
@@ -1337,7 +1350,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                                     className="text-sm font-semibold text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white transition-colors"
                                                     style={{ color: isLinkActive("/user/services/requests") ? themeColor : undefined }}
                                                 >
-                                                    My Applications
+                                                    {t("My Applications")}
                                                 </span>
                                                 {isLinkActive("/user/services/requests") && (
                                                     <div className="ml-auto w-1.5 h-1.5 rounded-full" style={{ backgroundColor: themeColor }} />
@@ -1361,7 +1374,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                                     className="text-sm font-semibold text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white transition-colors"
                                                     style={{ color: isLinkActive("/user/appointment") ? themeColor : undefined }}
                                                 >
-                                                    My Appointments
+                                                    {t("My Appointments")}
                                                 </span>
                                                 {isLinkActive("/user/appointment") && (
                                                     <div className="ml-auto w-1.5 h-1.5 rounded-full" style={{ backgroundColor: themeColor }} />
@@ -1385,7 +1398,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                                     className="text-sm font-semibold text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white transition-colors"
                                                     style={{ color: isLinkActive("/user/reports") ? themeColor : undefined }}
                                                 >
-                                                    My Reports
+                                                    {t("My Reports")}
                                                 </span>
                                                 {isLinkActive("/user/reports") && (
                                                     <div className="ml-auto w-1.5 h-1.5 rounded-full" style={{ backgroundColor: themeColor }} />
@@ -1400,7 +1413,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                                 className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors group"
                                             >
                                                 <LogOut className="w-4 h-4 text-red-400 group-hover:text-red-500 transition-colors" />
-                                                <span className="text-sm font-semibold text-red-400 group-hover:text-red-500 transition-colors">Log out</span>
+                                                <span className="text-sm font-semibold text-red-400 group-hover:text-red-500 transition-colors">{t("Log out")}</span>
                                             </button>
                                         </div>
                                     </motion.div>
@@ -1410,6 +1423,17 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                     ) : (
                         /* ── Login Button ── */
                         <div className="flex items-center gap-2">
+                            {/* Language toggle for guest */}
+                            <button
+                                type="button"
+                                onClick={cycleLanguage}
+                                aria-label={t("Language")}
+                                title={t("Language")}
+                                className="h-9 px-2.5 rounded-xl flex items-center justify-center gap-1 text-[10px] font-black uppercase text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all cursor-pointer"
+                            >
+                                <Globe className="w-4 h-4" />
+                                {lang}
+                            </button>
                             {/* Theme toggle for guest */}
                             <button
                                 type="button"
@@ -1427,7 +1451,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                     className="text-white font-black uppercase tracking-widest px-5 xl:px-8 rounded-2xl h-10 xl:h-12 flex items-center gap-2 text-[10px] border-none"
                                 >
                                     <LogIn className="w-4 h-4" />
-                                    <span>Log In</span>
+                                    <span>{t("Log In")}</span>
                                 </Button>
                             </Link>
                         </div>
@@ -1487,7 +1511,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                                 {userName.charAt(0)}
                                             </div>
                                             <div className="flex flex-col overflow-hidden">
-                                                <span className="text-[8px] font-black uppercase tracking-[0.2em] text-slate-400">Welcome Back</span>
+                                                <span className="text-[8px] font-black uppercase tracking-[0.2em] text-slate-400">{t("Welcome Back")}</span>
                                                 <span className="text-sm font-black text-slate-900 dark:text-white italic tracking-tight uppercase truncate">{userName}</span>
                                                 <span className="text-[10px] text-slate-400 truncate">{userEmail}</span>
                                             </div>
@@ -1521,7 +1545,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                                             className="text-[11px] font-black uppercase tracking-tight truncate text-slate-800 dark:text-slate-200"
                                                             style={{ color: isActive ? themeColor : undefined }}
                                                         >
-                                                            {link.name}
+                                                            {t(link.name)}
                                                         </span>
                                                     </Link>
                                                 );
@@ -1540,10 +1564,10 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                             <MapPin className="w-5 h-5" style={{ color: themeColor }} />
                                         </div>
                                         <div className="text-left">
-                                            <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Select Jurisdiction</p>
+                                            <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">{t("Select Jurisdiction")}</p>
                                             <p className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-tight leading-none"
                                                 style={{ color: selectedBarangay !== "All" ? themeColor : undefined }}>
-                                                {selectedBarangay === "All" ? "Municipality" : selectedBarangay}
+                                                {selectedBarangay === "All" ? t("Municipality") : selectedBarangay}
                                             </p>
                                         </div>
                                     </div>
@@ -1552,9 +1576,14 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                     </div>
                                 </button>
 
+                                <LanguageSwitcher
+                                    themeColor={themeColor}
+                                    className="rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10"
+                                />
+
                                 {/* ── Main Nav Links ── */}
                                 <div className="space-y-2">
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Navigation</p>
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">{t("Navigation")}</p>
                                     <div className="grid grid-cols-1 gap-1.5">
                                         {mainLinks.map((link) => {
                                             const isMobileActive = isLinkActive(link.href);
@@ -1583,7 +1612,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                                                     className="text-sm font-bold uppercase tracking-wide text-slate-800 dark:text-white"
                                                                     style={isMobileActive ? { color: themeColor } : undefined}
                                                                 >
-                                                                    {link.name}
+                                                                    {t(link.name)}
                                                                 </span>
                                                             </div>
                                                             <ChevronDown
@@ -1658,7 +1687,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                                                     className="text-sm font-bold uppercase tracking-wide text-slate-800 dark:text-white"
                                                                     style={isMobileActive ? { color: themeColor } : undefined}
                                                                 >
-                                                                    {link.name}
+                                                                    {t(link.name)}
                                                                 </span>
                                                             </div>
                                                             <ChevronDown
@@ -1961,7 +1990,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                                             className="text-sm font-bold uppercase tracking-wide text-slate-800 dark:text-white"
                                                             style={isMobileActive ? { color: themeColor } : undefined}
                                                         >
-                                                            {link.name}
+                                                            {t(link.name)}
                                                         </span>
                                                     </div>
                                                     <ChevronDown
@@ -1984,7 +2013,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                     className="w-full bg-red-500 hover:bg-red-600 text-white h-12 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 transition-all shadow-lg shadow-red-500/20"
                                 >
                                     <LogOut className="w-4 h-4" />
-                                    Log out
+                                    {t("Log out")}
                                 </Button>
                             ) : (
                                 <Link href="/auth/login" onClick={() => setIsOpen(false)}>
@@ -1992,7 +2021,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
                                         style={{ backgroundColor: themeColor, boxShadow: `0 10px 15px -3px ${themeColor}33` }}
                                         className="w-full text-white h-12 rounded-xl font-bold uppercase tracking-wider text-xs shadow-xl active:scale-95 transition-all outline-none border-none"
                                     >
-                                        Log In
+                                        {t("Log In")}
                                     </Button>
                                 </Link>
                             )}
