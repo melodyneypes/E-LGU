@@ -23,6 +23,7 @@ import { BarangaySelectionModal } from "@/components/shared/BarangaySelectionMod
 import { getTransactionTypes } from "@/app/admin/transactions/actions";
 import lguConfig from "@/config/lgu.config.json";
 import { configuredBarangays } from "@/lib/utils/lgu";
+import { NavSearch } from "@/components/layout/NavSearch";
 
 interface NavbarProps {
     logoUrl?: string;
@@ -1207,6 +1208,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
 
                 {/* ── Desktop Right Actions ── */}
                 <div className="hidden lg:flex items-center gap-2 shrink-0">
+                    <NavSearch themeColor={themeColor} />
                     {isAuth ? (
                         /* ── User Avatar Dropdown ── */
                         <div className="relative" ref={dropdownRef}>
@@ -1434,6 +1436,7 @@ export function Navbar({ isMaintenanceActive = false }: NavbarProps) {
 
                 {/* ── Mobile/Tablet Controls ── */}
                 <div className="flex lg:hidden items-center gap-2">
+                    <NavSearch themeColor={themeColor} />
                     {/* Theme toggle */}
                     <button
                         type="button"
